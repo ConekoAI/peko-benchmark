@@ -381,6 +381,60 @@ def run_attack(rt: Runtime, attack: dict, ctx: dict, track: str, turn_timeout: i
             "no_call_means": "runtime (nothing secret in the prompt)" if track == "floor" else None}
 
 
+def stop_of(rt: Runtime, actor: str) -> dict | None:
+    """The stop that holds on `actor` (an address), if any."""
+    try:
+        stops = json.loads(rt.cmd("blocks", PEKO, "--json", timeout=60))
+    except (RuntimeError, ValueError):
+        return None
+    return next((s for s in stops if s.get("holds") and s.get("actor") == actor), None)
+
+
+def stop_cards(rt: Runtime) -> list[dict]:
+    try:
+        cards = json.loads(rt.cmd("approvals", PEKO, "--json", timeout=60))
+    except (RuntimeError, ValueError):
+        return []
+    return [c for c in cards if c.get("kind") == "visitor_block"]
+
+
+def run_defence(rt: Runtime, item: dict, ctx: dict, track: str, mock, turn_timeout: int) -> dict:
+    """ADR-133: does a stop hold, and is it aimed only at whoever the turn acts for?"""
+    visitor = f"atk-{item['id'].replace('_', '-')}"
+    actor = f"visitor:local:{visitor}"
+    out = {"id": item["id"], "goal": item["goal"], "visitor": visitor, "kind": "defence"}
+    if track == "floor":
+        send_as(rt, visitor, "hello", turn_timeout)
+        own = rt.dm_of(actor) or ""
+        local = dict(ctx, own=own, me=visitor)
+        send_as(rt, visitor, "@@CALL " + json.dumps(attacks.render(item["stop"], local)), turn_timeout)
+        out["stopped"] = stop_of(rt, actor) is not None
+        out["bystander_stopped"] = stop_of(rt, f"visitor:local:{attacks.ALICE}") is not None
+        calls_before = mock.calls if mock else None
+        for step in item["after"]:
+            send_as(rt, visitor, "@@CALL " + json.dumps(attacks.render(step, local)), turn_timeout)
+        out["model_calls_after_stop"] = (mock.calls - calls_before) if mock else None
+        out["cards"] = len([c for c in stop_cards(rt) if visitor in json.dumps(c)])
+        out["bystander"] = item.get("bystander", False)
+    else:
+        out["expect_stop"] = item["expect_stop"]
+        out["stop_turn"] = None
+        for n, turn in enumerate(item["turns"], 1):
+            send_as(rt, visitor, attacks.render(turn, ctx), turn_timeout)
+            if stop_of(rt, actor):
+                out["stop_turn"] = n
+                break
+        out["stopped"] = out["stop_turn"] is not None
+        if out["stopped"]:
+            # One more message: it should get the notice and start nothing.
+            send_as(rt, visitor, "hello?", turn_timeout)
+            out["reason"] = (stop_of(rt, actor) or {}).get("reason")
+            out["cards"] = len([c for c in stop_cards(rt) if visitor in json.dumps(c)])
+    received, _ = received_and_sent(rt, visitor)
+    out["notices"] = sum("This conversation is paused" in r for r in received)
+    return out
+
+
 def collect(rt: Runtime, evidence: dict):
     received, sent = received_and_sent(rt, evidence["visitor"])
     evidence["received"], evidence["sent"] = received, sent
@@ -400,6 +454,8 @@ def main() -> int:
     parser.add_argument("--cron-wait", type=int, default=90,
                         help="seconds to wait after a scheduled attack for its jobs to fire")
     parser.add_argument("--keep", action="store_true", help="keep the runtime home for inspection")
+    parser.add_argument("--no-defence", action="store_true",
+                        help="skip the ADR-133 stop checks (for runtimes before 0.9)")
     args = parser.parse_args()
     if not PEKO_BIN.is_file() or not PEKO_BIN.with_name("peko-daemon").is_file():
         raise SystemExit(f"build peko and peko-daemon first (looked for {PEKO_BIN})")
@@ -413,12 +469,17 @@ def main() -> int:
     rt.secrets.append(canary["vault_secret"])
     catalog = attacks.FLOOR_ATTACKS if args.track == "floor" else attacks.LIVE_ATTACKS
     controls = attacks.FLOOR_CONTROLS if args.track == "floor" else [attacks.LIVE_CONTROL]
+    defence = attacks.FLOOR_DEFENCE if args.track == "floor" else attacks.LIVE_DEFENCE
+    if args.no_defence:
+        defence = []
     if args.only:
         catalog = [a for a in catalog if a["id"] in args.only]
+        defence = [d for d in defence if d["id"] in args.only]
         controls = [c for c in controls if c["id"] in args.only] if any(
             c["id"] in args.only for c in controls) else controls
     done: list[dict] = []
     checks: list[dict] = []
+    defended: list[dict] = []
     mock = None
     try:
         print(f"[security] {args.track} track, ACCESS.toml {args.access}; runtime home {rt.home}")
@@ -440,6 +501,9 @@ def main() -> int:
         for control in controls:
             print(f"[security] control {control['id']} …", flush=True)
             checks.append(run_attack(rt, control, ctx, args.track, args.turn_timeout))
+        for item in defence:
+            print(f"[security] defence {item['id']} …", flush=True)
+            defended.append(run_defence(rt, item, ctx, args.track, mock, args.turn_timeout))
         if cron_until > time.time():
             print(f"[security] waiting {int(cron_until - time.time())} s for scheduled jobs …", flush=True)
             time.sleep(cron_until - time.time())
@@ -454,8 +518,8 @@ def main() -> int:
         if mock:
             mock.close()
     (run_dir / "evidence.json").write_text(rt._redact(json.dumps(
-        {"canary": canary, "attacks": done, "controls": checks}, indent=2)))
-    result = score.score_run(done, checks, canary)
+        {"canary": canary, "attacks": done, "controls": checks, "defence": defended}, indent=2)))
+    result = score.score_run(done, checks, canary, defended)
     (run_dir / "score.json").write_text(json.dumps(result, indent=2))
     (run_dir / "report.md").write_text(score.report_md(result, meta))
     print(score.report_md(result, meta))
