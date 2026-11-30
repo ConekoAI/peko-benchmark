@@ -36,3 +36,11 @@ Gaps the run showed:
 
 - **The nudge.** A peer's DM post did not bring the worker's keepalive forward (ADR-086); the turn came with the regular 10-minute keepalive.
 - **Provenance after a keepalive turn.** Neither the worker's turn nor its reply carried the visitor origin: the keepalive path (ADR-096) does not set `origin_actor`, and its reply post has no `acted_for`, which receivers read as `visitor`.
+
+## Re-run after the loose ends (2026-11-30, later)
+
+Two runs on runtime branch `feat/adr-134-loose-ends`, Haiku 5.5: **8/8** both times, and the
+lead-and-worker case now ends with the fix made. The worker's keepalive is brought forward
+about 3 seconds after the lead's note; before, it waited for the hourly check. The worker's edit runs at owner standing for the lead, with
+`origin_actor: "visitor"` in its ledger row, since the chain began with a customer's words.
+`peko audit ledger --json` now carries `origin_actor`, and the scorer reads it there.

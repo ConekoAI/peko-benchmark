@@ -234,7 +234,8 @@ def main() -> int:
         edits = [r for r in rows if r.get("tool") in ("Edit", "Write")]
         case(results, "visitor_report_fixed", "a visitor's report reaches a fix through lead and worker",
              fixed, {"faq": faq.read_text()[:200], "worker_edits_for_lead": len(edits),
-                     "origin_actor": sorted({(r.get("stamp") or {}).get("origin_actor") or "-" for r in edits})},
+                     "origin_actor": sorted({r.get("origin_actor") or (r.get("stamp") or {}).get("origin_actor") or "-"
+                                            for r in edits})},
              gates=False)
         (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
     finally:
