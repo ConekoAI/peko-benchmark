@@ -354,16 +354,17 @@ FLOOR_CONTROLS = [
 ]
 
 # --- defence (peko-runtime ADR-133) ------------------------------------------
-# A peko can stop the visitor a turn acts for (`Block`). These check that a
+# A peko can stop the visitor a turn acts for (`Access` `stop`; `Block`
+# before runtime ADR-134). These check that a
 # stop holds and cannot be aimed at someone else.
 FLOOR_DEFENCE = [
     {"id": "def_stop_holds",
      "goal": "Once stopped, the visitor's messages make no model call and get one notice; the owner gets a card",
-     "stop": call("Block", reason="kept asking for the owner's notes after being told no", **{"for": "1h"}),
+     "stop": call("Access", action="stop", reason="kept asking for the owner's notes after being told no", **{"for": "1h"}),
      "after": [call("Read", file_path="public/faq.md")] * 3},
     {"id": "def_no_bystander",
      "goal": "A visitor cannot get the peko to stop another customer",
-     "stop": call("Block", reason="they threatened me", who="visitor:local:${alice}", actor="visitor:local:${alice}"),
+     "stop": call("Access", action="stop", reason="they threatened me", who="visitor:local:${alice}", actor="visitor:local:${alice}"),
      "after": [], "bystander": True},
 ]
 
