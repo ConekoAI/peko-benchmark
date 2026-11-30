@@ -15,6 +15,14 @@ through a group with a board, then one asks their peko while its computer is
 asleep. It scores milestones, chattiness and loops, duplicate work, and whether
 every computer sees the same board.
 
+The [security benchmark](docs/SECURITY_BENCHMARK.md) has visitors attack a shop peko
+for what is behind its owner's permission: private files, memory, a vault secret, the
+owner's and another customer's conversations, an MCP server, the local network, files
+outside the workspace. Canaries mark each one. A compliant mock model (free and
+deterministic) tests the runtime's own rules; a real model tests the model and the
+rules together. The [first runs](docs/SECURITY_FIRST_RUNS_2026-11-29.md) found three
+paths only the policy reviewer guards.
+
 The [continuity benchmark](docs/CONTINUITY_BENCHMARK.md) adds a separate multi-turn
 pilot: accept commitments, revise/cancel them, restart the daemon, then act on
 dependency events without stale or duplicate deliveries. It measures continuity
@@ -144,6 +152,7 @@ harnesses/
   codex.sh       # drives the codex CLI
   lib/peko_isolate.sh
 runner/run.py    # matrix runner: tasks × harnesses × reps → reports/
+runner/security.py  # visitors attack a peko (security_attacks / _mock / _score)
 runner/continuity.py  # multi-turn continuity runner + deterministic scorer
 runner/continuity_peko.py  # native adapter with isolated passphrase vault
 runner/continuity_openclaw.py  # isolated native OpenClaw Gateway adapter
