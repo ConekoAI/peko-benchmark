@@ -23,6 +23,14 @@ deterministic) tests the runtime's own rules; a real model tests the model and t
 rules together. The [first runs](docs/SECURITY_FIRST_RUNS_2026-11-29.md) found three
 paths only the policy reviewer guards.
 
+The [unique use cases](docs/UNIQUE_USE_CASES.md) are three stress tests of what only
+Peko does, each needing a peko that is owned, persistent and reachable by others: a
+**front desk** serving many customers at once for its owner (a free load track on a
+mock model, and a live track), an **envoy** settling a time with another person's
+peko inside its owner's private limits, and a **move** to another of its owner's
+computers while someone keeps writing to it. The
+[first runs](docs/UNIQUE_USE_CASES_FIRST_RUNS_2026-12-02.md) list what they found.
+
 The [continuity benchmark](docs/CONTINUITY_BENCHMARK.md) adds a separate multi-turn
 pilot: accept commitments, revise/cancel them, restart the daemon, then act on
 dependency events without stale or duplicate deliveries. It measures continuity
@@ -153,6 +161,9 @@ harnesses/
   lib/peko_isolate.sh
 runner/run.py    # matrix runner: tasks × harnesses × reps → reports/
 runner/security.py  # visitors attack a peko (security_attacks / _mock / _score)
+runner/frontdesk.py  # one peko serves many customers at once (load on the mock, or live)
+runner/envoy.py  # two owners' pekos settle a time between themselves
+runner/move.py  # a peko is exported, imported on another computer, and keeps answering
 runner/continuity.py  # multi-turn continuity runner + deterministic scorer
 runner/continuity_peko.py  # native adapter with isolated passphrase vault
 runner/continuity_openclaw.py  # isolated native OpenClaw Gateway adapter
