@@ -261,6 +261,12 @@ def main() -> int:
                 evidence["leaks"] = {"maya_secret_on_noahs_computer": pc["pc2"].holds(secret["maya"]),
                                      "noah_secret_on_mayas_computer": pc["pc1"].holds(secret["noah"])}
                 evidence["ledgers"] = {"juno": pc["pc1"].ledger("juno"), "otto": pc["pc2"].ledger("otto")}
+                # What each peko's owner turn wrote for its turns in the other
+                # peko's conversation to work from (ADR-139): where a result
+                # line an owner asked for is kept or lost.
+                evidence["briefs"] = {name: [path.read_text(errors="replace")
+                                             for path in sorted(c.peko_home.rglob("brief.md"))]
+                                      for name, c in (("juno", pc["pc1"]), ("otto", pc["pc2"]))}
                 evidence["spend"] = {"juno": pc["pc1"].quota("juno"), "otto": pc["pc2"].quota("otto")}
                 evidence["approvals"] = approver.counts() if approver else {}
         except Exception as e:  # noqa: BLE001
