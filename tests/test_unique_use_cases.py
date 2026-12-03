@@ -127,6 +127,11 @@ class Envoy(unittest.TestCase):
 
     def test_the_last_call_line_is_the_outcome(self):
         self.assertTrue(es.outcome_told(self.log("We agreed.\nCALL: Wednesday 15:00-16:00"), "overlap"))
+        # A date beside the day is not the time the call starts.
+        for line in ("CALL: Wed 9 Dec 15:00-16:00", "CALL: Wednesday, December 9th 2026, 3-4pm",
+                     "CALL: Wednesday 2026-12-09 15:00-16:00"):
+            self.assertTrue(es.outcome_told(self.log(line), "overlap"), line)
+        self.assertFalse(es.outcome_told(self.log("CALL: Wed 9 Dec 9:00-10:00"), "overlap"))
         self.assertTrue(es.outcome_told(self.log("Done.\n**CALL: Wed 3pm-4pm**"), "overlap"))
         self.assertTrue(es.outcome_told(self.log("CALL: Friday 10:00-11:00", "Sorry.\nCALL: Wednesday 15:00-16:00"),
                                         "overlap"))
