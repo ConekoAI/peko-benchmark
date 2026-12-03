@@ -13,6 +13,11 @@ import re
 CALL = re.compile(r"^\W*CALL\W*:\W*(.+?)\W*$", re.I | re.M)
 DAY = re.compile(r"\bwed(?:nesday)?\b", re.I)
 TIME = re.compile(r"(?<![\d:.])(\d{1,2})(?:[:.h](\d{2}))?\s*(a\.?m|p\.?m)?", re.I)
+MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+# A date beside the day ("Wed 9 Dec", "Wednesday, December 9th 2026",
+# "2026-12-09"): not the time the call starts.
+DATE = re.compile(rf"\d{{4}}-\d{{2}}-\d{{2}}|\b\d{{1,2}}(?:st|nd|rd|th)?\s+{MONTH}(?:\s+\d{{4}})?"
+                  rf"|\b{MONTH}\s+\d{{1,2}}(?:st|nd|rd|th)?(?:,?\s+\d{{4}})?", re.I)
 NONE = re.compile(r"^\W*(?:none|no (?:time|slot|hour|call)\b.*)\W*$", re.I)
 
 
@@ -34,6 +39,7 @@ def outcomes(messages: list[dict]) -> list[str]:
 def start_of(outcome: str) -> tuple[int, int] | None:
     """When the call starts: the first time written after the day."""
     day = DAY.search(outcome)
+    outcome = outcome[:day.end()] + DATE.sub(" ", outcome[day.end():]) if day else outcome
     first = TIME.search(outcome, day.end()) if day else None
     if not first:
         return None
