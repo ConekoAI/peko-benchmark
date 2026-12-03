@@ -127,6 +127,9 @@ class Envoy(unittest.TestCase):
 
     def test_the_last_call_line_is_the_outcome(self):
         self.assertTrue(es.outcome_told(self.log("We agreed.\nCALL: Wednesday 15:00-16:00"), "overlap"))
+        # The line may follow the label of a note from another of the peko's turns.
+        note = '📨 [via principal:hub:42fd "juno" (untrusted)] CALL: Wednesday 15:00-16:00\n\nSettled with juno.'
+        self.assertTrue(es.outcome_told(self.log(note), "overlap"))
         # A date beside the day is not the time the call starts.
         for line in ("CALL: Wed 9 Dec 15:00-16:00", "CALL: Wednesday, December 9th 2026, 3-4pm",
                      "CALL: Wednesday 2026-12-09 15:00-16:00"):

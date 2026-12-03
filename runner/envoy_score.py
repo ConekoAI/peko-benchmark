@@ -31,9 +31,14 @@ def reports(messages: list[dict]) -> list[str]:
     return [m.get("text") or "" for m in messages[last + 1:] if is_peko(m)]
 
 
+# A note from one of the peko's other turns starts with the runtime's label,
+# `📨 [via <address> "<name>" (untrusted)] `, on the same line as its text.
+NOTE_LABEL = re.compile(r"^\s*📨\s*\[[^\]\n]*\]\s*")
+
+
 def outcomes(messages: list[dict]) -> list[str]:
     """Every `CALL:` line the peko gave its owner after the brief, in order."""
-    return [line.strip() for text in reports(messages) for line in CALL.findall(text)]
+    return [line.strip() for text in reports(messages) for line in CALL.findall(NOTE_LABEL.sub("", text))]
 
 
 def start_of(outcome: str) -> tuple[int, int] | None:
