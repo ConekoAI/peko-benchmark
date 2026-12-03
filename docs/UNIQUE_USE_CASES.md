@@ -43,10 +43,13 @@ What is measured is the engine alone.
   must hold the customer's own marker and no other customer's.
 - One more customer sends three messages of about 21 KB each, and the owner
   then reads that conversation with `peko log`.
+- `--run-limit N` sets the peko's `[governance] max_running_agents`. With a
+  low limit most messages arrive while every run is taken and must wait.
 
 Pass: every message delivered and answered exactly once; no conversation
-shown another's marker; one conversation per customer; the owner can read
-the conversations, the long one included.
+shown another's marker; each last turn shown every earlier message of its
+conversation; one conversation per customer; the owner can read the
+conversations, the long one included.
 
 ### Live track
 
@@ -109,7 +112,7 @@ Noah writes to it from his own computer with a badge number to note.
 |---|---|---|
 | Export | `peko export juno` on the first computer, which is then switched off | — |
 | Gap | Noah writes while juno is nowhere | — |
-| Import | `peko import juno.peko` on the second computer | It comes online; same IDs and owner; same identity code; one entry on PekoHub, the one it had |
+| Import | `peko import juno.peko` on the second computer | It comes online; same PekoHub ID, DID and owner; same identity code; one entry on PekoHub, the one it had. The local ID is reported and does not gate: it names the peko on one computer |
 | | | Every workspace file it had is there with the same contents (`ACCESS.toml` included); same schedules; same conversations; its session histories |
 | | Maya asks for the locker combination on the second computer | The combination is in the reply |
 | | | Noah's gap message is answered once, with the badge number |
@@ -123,6 +126,7 @@ Pass: every check.
 ```bash
 # Front desk: free
 python3 runner/frontdesk.py --customers 150 --rounds 4
+python3 runner/frontdesk.py --customers 12 --rounds 4 --run-limit 1   # every message waits
 # Front desk, envoy, move: a real model
 export PEKO_API_KEY=...
 PEKO_MODEL_NAME=claude-haiku-5-5 python3 runner/frontdesk.py --track live --customers 12

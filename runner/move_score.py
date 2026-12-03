@@ -41,9 +41,16 @@ def score(evidence: dict) -> dict:
         check(checks, "online_after_register", "It is online once its owner also runs `peko register`",
               steps.get("online_after_register_s") is not None,
               str(steps.get("register_after_import", "")).strip()[-160:], gates=False)
-    same_ids = bool(before.get("ids")) and before.get("ids") == after.get("ids")
-    check(checks, "same_ids", "Same IDs and owner after the move", same_ids,
+    # A local ID names the peko on one computer and is new on each (the
+    # runtime's design); the IDs everyone else knows it by must not change.
+    def portable(ids):
+        return {k: v for k, v in (ids or {}).items() if k != "localId"}
+    same_ids = bool(portable(before.get("ids"))) and portable(before.get("ids")) == portable(after.get("ids"))
+    check(checks, "same_ids", "Same PekoHub ID, DID and owner after the move", same_ids,
           "" if same_ids else f"before {before.get('ids')} after {after.get('ids')}")
+    check(checks, "same_local_id", "Same local ID after the move",
+          (before.get("ids") or {}).get("localId") == (after.get("ids") or {}).get("localId"),
+          f"{(before.get('ids') or {}).get('localId')} / {(after.get('ids') or {}).get('localId')}", gates=False)
     check(checks, "same_code", "Same identity code after the move",
           bool(before.get("code")) and before.get("code") == after.get("code"),
           f"{before.get('code')} / {after.get('code')}")

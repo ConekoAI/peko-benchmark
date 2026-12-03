@@ -264,7 +264,7 @@ class Runtime:
             "PEKO_HOME": str(self.peko_home),
             "PEKO_UNLOCK_METHOD": "passphrase",
             "PEKO_MASTER_PASSPHRASE": f"collab-{name}-{secrets.token_hex(4)}",
-            "RUST_LOG": "info",
+            "RUST_LOG": os.environ.get("BENCH_RUST_LOG", "info"),
         }
         self.env["PEKO_IDENTITY_PASSPHRASE"] = self.env["PEKO_MASTER_PASSPHRASE"]
 

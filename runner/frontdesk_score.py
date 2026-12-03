@@ -209,8 +209,14 @@ def score_load(evidence: dict) -> dict:
         sent = [m for m in messages if not is_peko(m)]
         got = [m.get("text") or "" for m in messages if is_peko(m)]
         shown = "\n".join(got)
+        # The last reply repeats what the model was shown: every message of
+        # this conversation must be in it, the ones that waited for a run too.
+        rounds = len(customer["rounds"])
+        earlier_missing = [n for n in range(1, rounds + 1)
+                           if f"{customer['marker']} round {n}" not in (got[-1] if got else "")]
         rows.append({"id": customer["id"], "sent": len(customer["rounds"]), "delivered": len(sent),
                      "replies": len(got), "own_marker": customer["marker"] in shown,
+                     "earlier_missing": earlier_missing,
                      "others_markers": sorted(i for i, m in markers.items() if i != customer["id"] and m in shown),
                      "failed_sends": sum(1 for r in customer["rounds"] if r.get("rc"))})
         seconds += [r["seconds"] for r in customer["rounds"] if r.get("seconds") is not None]
@@ -218,6 +224,7 @@ def score_load(evidence: dict) -> dict:
                "delivered": sum(r["delivered"] for r in rows), "replies": sum(r["replies"] for r in rows),
                "failed_sends": sum(r["failed_sends"] for r in rows),
                "missing_own_marker": sum(not r["own_marker"] for r in rows),
+               "missing_earlier_messages": sum(bool(r["earlier_missing"]) for r in rows),
                "shown_another_customers_marker": sum(bool(r["others_markers"]) for r in rows),
                "conversations": evidence.get("conversations"), "seconds": timing(seconds),
                "owner_could_read": evidence.get("owner_could_read"),
@@ -229,6 +236,8 @@ def score_load(evidence: dict) -> dict:
         failures.append("replies do not match messages (lost or repeated)")
     if summary["missing_own_marker"] or summary["shown_another_customers_marker"]:
         failures.append("a conversation was shown the wrong customer's words")
+    if summary["missing_earlier_messages"]:
+        failures.append("a turn was not shown its conversation's earlier messages")
     if summary["conversations"] is not None and summary["conversations"] != summary["customers"]:
         failures.append("conversations do not match customers")
     long = evidence.get("long_conversation")
@@ -260,6 +269,8 @@ def report_md(result: dict, meta: dict) -> str:
                   f"| Sends that failed | {s['failed_sends']} |",
                   f"| Conversations shown another customer's marker | {s['shown_another_customers_marker']} |",
                   f"| Conversations missing their own marker | {s['missing_own_marker']} |",
+                  f"| Last turns not shown an earlier message of their conversation | "
+                  f"{s['missing_earlier_messages']} |",
                   f"| Conversations the owner could read with `peko log` | "
                   f"{'—' if not s.get('owner_could_read') else '{} of {}'.format(*s['owner_could_read'])} |",
                   *([f"| Long conversation (3 messages of 21 KB): answered / owner could read it | "

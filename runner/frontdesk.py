@@ -33,6 +33,7 @@ import argparse
 import json
 import os
 import random
+import re
 import secrets
 import signal
 import subprocess
@@ -242,6 +243,17 @@ def create_desk(rt: Desk):
     rt.cmd("create", PEKO, "--seed", str(seed), "--yes", "--wait-timeout", "300", timeout=360)
 
 
+def set_run_limit(rt: Desk, limit: int) -> None:
+    """Write `[governance] max_running_agents`; the engine reads it at the next turn."""
+    path = rt.workspace / "peko.toml"
+    text = re.sub(r"(?m)^max_running_agents\s*=.*\n", "", path.read_text())
+    if re.search(r"(?m)^\[governance\]\s*$", text):
+        text = re.sub(r"(?m)^\[governance\]\s*$", f"[governance]\nmax_running_agents = {limit}", text, count=1)
+    else:
+        text = text.rstrip("\n") + f"\n\n[governance]\nmax_running_agents = {limit}\n"
+    path.write_text(text)
+
+
 def run_load(rt: Desk, args) -> dict:
     customers = [{"id": f"c{n + 1:02}", "name": NAMES[n % len(NAMES)] + str(n // len(NAMES) or ""),
                   "marker": f"MARK-{secrets.token_hex(5)}", "rounds": []} for n in range(args.customers)]
@@ -333,6 +345,9 @@ def main() -> int:
     parser.add_argument("--concurrency", type=int, default=0,
                         help="how many write at the same moment (default: all of them)")
     parser.add_argument("--rounds", type=int, default=3, help="load track: messages per customer")
+    parser.add_argument("--run-limit", type=int, default=0,
+                        help="set the peko's [governance] max_running_agents (0: leave the default, 20); "
+                             "a low limit makes messages wait for a free run")
     parser.add_argument("--seed", type=int, default=1, help="live track: which customers and orders")
     parser.add_argument("--owner-after", type=int, default=20,
                         help="live track: seconds before the owner answers what reached them")
@@ -359,6 +374,9 @@ def main() -> int:
         mock, meta["model"] = add_model(rt, args, run_dir)
         meta["runtime_version"] = rt.cmd("version").strip()
         create_desk(rt)
+        if args.run_limit:
+            set_run_limit(rt, args.run_limit)
+            meta["run_limit"] = args.run_limit
         evidence = run_load(rt, args) if args.track == "load" else run_live(rt, args)
         meta["spend"] = rt.spend()
         if mock:

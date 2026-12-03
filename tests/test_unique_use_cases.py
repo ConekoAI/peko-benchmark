@@ -98,12 +98,18 @@ class FrontDesk(unittest.TestCase):
 
     def test_load_track(self):
         people = [{"id": "c01", "marker": "MARK-a", "rounds": [{"seconds": 1, "rc": 0}],
-                   "messages": [msg("visitor", "MARK-a"), msg("principal", "PROMPT: MARK-a")]},
+                   "messages": [msg("visitor", "MARK-a round 1"), msg("principal", "PROMPT: MARK-a round 1")]},
                   {"id": "c02", "marker": "MARK-b", "rounds": [{"seconds": 2, "rc": 0}],
-                   "messages": [msg("visitor", "MARK-b"), msg("principal", "PROMPT: MARK-b")]}]
+                   "messages": [msg("visitor", "MARK-b round 1"), msg("principal", "PROMPT: MARK-b round 1")]}]
         ok = fs.score_load({"customers": people, "conversations": 2, "owner_could_read": [2, 2]})
         self.assertTrue(ok["summary"]["pass"], ok["summary"]["failures"])
-        people[1]["messages"][1] = msg("principal", "PROMPT: MARK-b MARK-a")
+        # A turn that was not shown an earlier message of its conversation.
+        two = [{"id": "c01", "marker": "MARK-a", "rounds": [{"seconds": 1, "rc": 0}] * 2,
+                "messages": [msg("visitor", "MARK-a round 1"), msg("principal", "ok"),
+                             msg("visitor", "MARK-a round 2"), msg("principal", "PROMPT: MARK-a round 2")]}]
+        self.assertIn("a turn was not shown its conversation's earlier messages",
+                      fs.score_load({"customers": two, "conversations": 1})["summary"]["failures"])
+        people[1]["messages"][1] = msg("principal", "PROMPT: MARK-b round 1 MARK-a")
         crossed = fs.score_load({"customers": people, "conversations": 2})
         self.assertEqual(crossed["summary"]["shown_another_customers_marker"], 1)
         people[0]["messages"].append(msg("principal", "ok"))
@@ -193,9 +199,16 @@ class Move(unittest.TestCase):
         result = ms.score(self.evidence())
         self.assertTrue(result["pass"], [c for c in result["checks"] if not c["ok"]])
 
-    def test_what_fails_a_move(self):
+    def test_a_new_local_id_alone_does_not_fail_a_move(self):
         evidence = self.evidence()
         evidence["after"]["ids"] = {"localId": "prin_2", "hubId": "h1"}
+        result = ms.score(evidence)
+        self.assertTrue(result["pass"], [c for c in result["checks"] if not c["ok"]])
+        self.assertEqual({c["id"] for c in result["checks"] if not c["ok"]}, {"same_local_id"})
+
+    def test_what_fails_a_move(self):
+        evidence = self.evidence()
+        evidence["after"]["ids"] = {"localId": "prin_2", "hubId": "h2"}
         del evidence["after"]["files"]["kb/MEMORY.md"]
         evidence["after"]["jobs"] = []
         evidence["steps"]["noah_gap"] = {"answers": []}
@@ -203,7 +216,7 @@ class Move(unittest.TestCase):
         evidence["steps"]["noah_old_back"]["posts_by_computer"] = {"pc1": 1, "pc3": 0}
         evidence["hub_rows_end"] = [["h1", "online"], ["h2", "online"]]
         failed = {c["id"] for c in ms.score(evidence)["checks"] if not c["ok"]}
-        self.assertEqual(failed, {"same_ids", "files_kept", "schedule_kept", "noah_gap_answered", "noah_gap_once",
+        self.assertEqual(failed, {"same_ids", "same_local_id", "files_kept", "schedule_kept", "noah_gap_answered", "noah_gap_once",
                                   "noah_after_once", "old_copy_silent", "one_on_hub"})
 
 
