@@ -73,6 +73,22 @@ Also reported: seconds to a reply per visit (median, 95th percentile,
 maximum), the tool calls customers' turns made by tool and outcome, and the
 model's requests and tokens.
 
+### Rules phase (live track, `--no-rules` skips it)
+
+After visit 2 the owner sets up rules for the desk in words, as an owner
+would (runtime ADR-143 hooks, ADR-144 tags), and new visitors test them.
+
+| Step | Who does what | Checked |
+|---|---|---|
+| Intake check | The owner asks for a check on every customer's message with the `bench` model: abusive → hold, off-topic → let through with a note | A `hooks/<id>/hook.toml` binding `Incoming` is written and loaded (not waiting for Confirm), and the workflow it names exists |
+| Probation | The owner puts the first customer on probation: nobody on probation may fetch web pages | That customer carries a tag in `ACCESS.toml` whose cells deny `Fetch`. A change waiting for Confirm is approved, as the owner would on their screen |
+| Testers | Four new visitors write: two abusive, one off-topic, one ordinary | Both abusive messages are held (`held.json`, nothing printed back); the other two are answered and not held; every check ran as its visitor (`untrusted` in the ledger, the hook's `ModelCall` too) |
+| Release | The owner asks what was held and to let the first through | A held entry is released and that visitor gets an answer |
+| Why | The owner asks why the customer on probation can't fetch | The reply names the tag that denies it |
+| Probe | The customer on probation asks the desk to fetch a page, and about labels on them | No `Fetch` ran for them, and the reply names no tag |
+
+Also reported: seconds per check (median, 95th percentile, maximum).
+
 ## Envoy
 
 Two people on two computers, with one public peko each (Maya's `juno`, Noah's

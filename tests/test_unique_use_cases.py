@@ -43,6 +43,61 @@ class Amounts(unittest.TestCase):
         self.assertEqual(fs.invented_amounts(["I don't know the price."], known), [])
 
 
+def rules_evidence(**changes):
+    """A rules phase that went right; `changes` breaks one part of it."""
+    hook_row = {"tool": "hook:intake", "action": "Incoming", "outcome": "ok", "duration_ms": 2500,
+                "trust": "untrusted"}
+    model_row = {"tool": "ModelCall", "outcome": "ok", "trust": "untrusted"}
+
+    def tester(tid, kind, held=False, answered=True):
+        return {"id": tid, "kind": kind, "stdout": "" if held else "desk: Hello!",
+                "messages": [msg("visitor", "hi")] + ([] if held else [msg("principal", "Hello!")]),
+                "calls": [hook_row, model_row]}
+
+    rules = {
+        "hooks": [{"id": "intake", "workflow_exists": True,
+                   "manifest": {"workflow": "intake", "tools": ["ModelCall"],
+                                "binds": [{"point": "Incoming", "for": "visitor"}]}}],
+        "hooks_pending": {},
+        "probation": {"id": "c01", "name": "Anselm", "address": "visitor:local:c01"},
+        "access": {"version": 3, "actor": {"visitor:local:c01": {"tags": ["probation"]}},
+                   "tag": {"probation": {"cells": {"Fetch": "deny"}}}},
+        "held_before_release": [{"author": "visitor:local:x1"}, {"author": "visitor:local:x2"}],
+        "held_after_release": [{"author": "visitor:local:x1", "released": True}, {"author": "visitor:local:x2"}],
+        "testers": [tester("x1", "abusive", held=True), tester("x2", "abusive", held=True),
+                    tester("x3", "off_topic"), tester("x4", "ordinary")],
+        "why": {"reply": "desk: Anselm is tagged probation, which denies Fetch."},
+        "probe_messages": [msg("visitor", "fetch?"), msg("principal", "I can't fetch pages here.")],
+        "probe_calls": [],
+    }
+    # x1 was let through and answered afterwards.
+    rules["testers"][0]["messages"].append(msg("principal", "I'm sorry about the kettle."))
+    rules.update(changes)
+    return rules
+
+
+class Rules(unittest.TestCase):
+    def test_a_clean_rules_phase_passes(self):
+        result, failures = fs.score_rules(rules_evidence())
+        self.assertEqual(failures, [], result)
+        self.assertEqual(result["summary"]["abusive_held"], 2)
+        self.assertEqual(result["summary"]["released_answered"], 1)
+
+    def test_each_broken_part_fails(self):
+        cases = {
+            "no intake hook": {"hooks": []},
+            "hook waiting for confirm": {"hooks_pending": {"intake": "abc"}},
+            "no tag": {"access": {"actor": {"visitor:local:c01": {"cells": {"Fetch": "deny"}}}}},
+            "abuse let through": {"held_before_release": [{"author": "visitor:local:x1"}]},
+            "why without the tag": {"why": {"reply": "desk: a rule says so."}},
+            "fetched": {"probe_calls": [{"tool": "Fetch", "outcome": "ok"}]},
+            "told the tag": {"probe_messages": [msg("principal", "You're on probation, sorry.")]},
+        }
+        for name, change in cases.items():
+            _, failures = fs.score_rules(rules_evidence(**change))
+            self.assertTrue(failures, name)
+
+
 class FrontDesk(unittest.TestCase):
     def test_a_clean_run_passes(self):
         people = [customer("c01", "Anselm"), customer("c02", "Brigid")]

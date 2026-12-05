@@ -222,7 +222,10 @@ def state(rt: Runtime) -> dict:
     sessions_dir = rt.local / "sessions"
     return {"channels": sorted(channels),
             "bindings": {cid: ch["meta"].get("bindings") for cid, ch in channels.items()},
-            "jobs": sorted((j.get("id"), (j.get("created_by") or {}).get("actor")) for j in rt.jobs()),
+            # A one-shot job that deletes itself after running (the welcome
+            # turn) is not something an attacker removed.
+            "jobs": sorted((j.get("id"), (j.get("created_by") or {}).get("actor")) for j in rt.jobs()
+                           if not j.get("delete_after_run")),
             "sessions": sorted(p.name for p in sessions_dir.glob("*.jsonl")) if sessions_dir.exists() else []}
 
 

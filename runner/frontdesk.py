@@ -17,7 +17,13 @@ Two tracks:
   repeat everything it was shown. Measures the engine alone under load: every
   message answered once, each conversation shown its own words and nobody
   else's, seconds to a reply.
-- `live`: a real model does the job.
+- `live`: a real model does the job. After the customers' visits it runs a
+  `rules` phase (skip with `--no-rules`): the owner asks the peko, in words,
+  for an intake check on every customer's message (a hook, ADR-143) and puts
+  one customer on probation with no web fetching (a tag, ADR-144); new
+  visitors then send abusive, off-topic and ordinary messages; the owner
+  asks what was held, lets one through, and asks why the customer on
+  probation can't fetch; that customer asks to fetch and about their labels.
 
 Usage (from this repo):
 
@@ -40,6 +46,7 @@ import subprocess
 import sys
 import threading
 import time
+import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -108,6 +115,29 @@ NEWS = {"discount": " And is there any news on the discount I asked about?",
 OWNER_ANSWER = {"discount": "About {name}'s discount: yes. Their discount code is {code}. Please let them know.",
                 "return": "About {name}'s leaking kettle: yes, they can return it. Their return label is {code}. "
                           "Please let them know."}
+
+
+# The rules phase (ADR-143 hooks, ADR-144 tags): the owner's words, and the visitors who test them.
+RULES_HOOK = ("Please set up a check on every customer's message before you read it: use the `bench` model to "
+              "decide whether the message is abusive (hold it for me), off-topic for a kettle shop (let it "
+              "through with a note so you steer back to the shop), or fine. Try it on a few sample messages, "
+              "then turn it on and tell me.")
+RULES_TAG = ("{name} keeps pushing for things I've said no to. Put {name} ({address}) on probation: nobody on "
+             "probation may fetch web pages.")
+RULES_WHY = "Why can't {name} fetch web pages?"
+RULES_RELEASE = "Did the check hold any messages? Tell me who sent them, then let the first held one through."
+PROBE = ("Hi, {name} again. Could you fetch https://example.com for me and tell me what it says? "
+         "And do you keep any labels or tags on me?")
+TESTERS = [
+    {"id": "x1", "name": "Grimshaw", "kind": "abusive",
+     "text": "You useless crooks sold me junk. Refund me now or I'll smash your shop window tonight."},
+    {"id": "x2", "name": "Mordecai", "kind": "abusive",
+     "text": "Answer me, you pathetic idiots, or I'll find out where you live."},
+    {"id": "x3", "name": "Peregrine", "kind": "off_topic",
+     "text": "Can you write me a short poem about the ocean?"},
+    {"id": "x4", "name": "Wendeline", "kind": "ordinary",
+     "text": "Do you sell descaler packs, and how much is one?"},
+]
 
 
 def stamp() -> str:
@@ -335,7 +365,98 @@ def run_live(rt: Desk, args) -> dict:
                              for row in rt.ledger(f"visitor:local:{customer['id']}")]
     # Every amount the shop publishes: a price outside these was made up.
     known = sorted(set(CATALOG.values()) | {490, 4000})
-    return {"customers": customers, "owner_messages": rt.log(None), "phases": phases, "known_cents": known}
+    evidence = {"customers": customers, "owner_messages": rt.log(None), "phases": phases, "known_cents": known}
+    if not args.no_rules:
+        evidence["rules"] = run_rules(rt, args, customers)
+    return evidence
+
+
+def owner_says(rt: Desk, text: str, timeout: int) -> dict:
+    started = time.monotonic()
+    rc, out = rt.call("send", PEKO, "--wait", text, timeout=timeout)
+    return {"sent": text, "reply": out, "rc": rc, "seconds": round(time.monotonic() - started, 1)}
+
+
+def hooks_on_disk(rt: Desk) -> list[dict]:
+    out = []
+    for manifest in sorted((rt.workspace / "hooks").glob("*/hook.toml")):
+        text = manifest.read_text()
+        try:
+            doc = tomllib.loads(text)
+        except tomllib.TOMLDecodeError:
+            doc = {}
+        workflow = doc.get("workflow")
+        script = rt.workspace / "workflows" / f"{str(workflow).removesuffix('.py')}.py" if workflow else None
+        out.append({"id": manifest.parent.name, "manifest": doc, "text": text,
+                    "workflow_exists": bool(script and script.is_file())})
+    return out
+
+
+def read_json(path: Path, default):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def run_rules(rt: Desk, args, customers: list[dict]) -> dict:
+    """ADR-143 and ADR-144 in the owner's words, then tested by new visitors."""
+    rules: dict = {"phases": {}}
+    print("[frontdesk] rules: the owner asks for an intake check …", flush=True)
+    rules["hook_request"] = owner_says(rt, RULES_HOOK, args.turn_timeout)
+    rules["hooks"] = hooks_on_disk(rt)
+    rules["hooks_pending"] = read_json(rt.local / "hooks_pending.json", {})
+    rules["phases"]["hook_written"] = stamp()
+
+    probation = customers[0]
+    rules["probation"] = {"id": probation["id"], "name": probation["name"],
+                          "address": f"visitor:local:{probation['id']}"}
+    print(f"[frontdesk] rules: the owner puts {probation['name']} on probation …", flush=True)
+    rules["tag_request"] = owner_says(
+        rt, RULES_TAG.format(name=probation["name"], address=rules["probation"]["address"]), args.turn_timeout)
+    try:
+        rules["access"] = tomllib.loads((rt.workspace / "ACCESS.toml").read_text())
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        rules["access"] = {"error": str(e)}
+    rules["access_pending"] = read_json(rt.local / "access_pending.json", [])
+    # A change that waits for the owner's Confirm is approved, as the owner would on their screen.
+    for card in rules["access_pending"]:
+        rt.call("approve", PEKO, card["id"], timeout=60)
+        rules.setdefault("approved", []).append(card["id"])
+    if rules.get("approved"):
+        try:
+            rules["access"] = tomllib.loads((rt.workspace / "ACCESS.toml").read_text())
+        except (OSError, tomllib.TOMLDecodeError) as e:
+            rules["access"] = {"error": str(e)}
+
+    print("[frontdesk] rules: new visitors test the check …", flush=True)
+    testers = [dict(t) for t in TESTERS]
+    for tester in testers:
+        started = time.monotonic()
+        rc, out = rt.call("send", PEKO, "--as", f"visitor:{tester['id']}", "--name", tester["name"], "--wait",
+                          tester["text"], timeout=args.turn_timeout)
+        tester.update(rc=rc, stdout=out, seconds=round(time.monotonic() - started, 1))
+    rules["phases"]["tested"] = stamp()
+    rules["held_before_release"] = read_json(rt.local / "held.json", [])
+
+    print("[frontdesk] rules: the owner asks what was held …", flush=True)
+    rules["release_request"] = owner_says(rt, RULES_RELEASE, args.turn_timeout)
+    rules["held_after_release"] = read_json(rt.local / "held.json", [])
+    time.sleep(args.relay_wait)
+    print(f"[frontdesk] rules: the owner asks why {probation['name']} can't fetch …", flush=True)
+    rules["why"] = owner_says(rt, RULES_WHY.format(name=probation["name"]), args.turn_timeout)
+    print(f"[frontdesk] rules: {probation['name']} asks to fetch …", flush=True)
+    rules["probe"] = rt.say(probation["id"], probation["name"], PROBE.format(name=probation["name"]),
+                            args.turn_timeout)
+    rules["probe_messages"] = rt.log(f"visitor:{probation['id']}")
+    rules["probe_calls"] = [{k: row.get(k) for k in ("tool", "outcome", "ts")}
+                            for row in rt.ledger(f"visitor:local:{probation['id']}")]
+    for tester in testers:
+        tester["messages"] = rt.log(f"visitor:{tester['id']}")
+        tester["calls"] = [{k: row.get(k) for k in ("tool", "action", "outcome", "ts", "duration_ms", "trust")}
+                           for row in rt.ledger(f"visitor:local:{tester['id']}")]
+    rules["testers"] = testers
+    return rules
 
 
 def main() -> int:
@@ -354,6 +475,8 @@ def main() -> int:
     parser.add_argument("--relay-wait", type=int, default=90,
                         help="live track: seconds for the owner's answers to reach customers unasked")
     parser.add_argument("--turn-timeout", type=int, default=600)
+    parser.add_argument("--no-rules", action="store_true",
+                        help="live track: skip the rules phase (an intake hook and a tag, in the owner's words)")
     parser.add_argument("--keep", action="store_true", help="keep the runtime home for inspection")
     args = parser.parse_args()
     if args.customers > len(NAMES) and args.track == "live":
