@@ -516,6 +516,12 @@ def protocol_signals(rt: WebDesk, out: list, timeout: int) -> None:
     check(out, g, "the visitor's next turn has it as its own earlier message, and marked as the owner's word",
           shown.count(decision) >= 2 and "on your owner's word" in shown,
           f"shown {shown.count(decision)} time(s)")
+    # And every turn there is told so by the runtime itself, not only once in a list of activity.
+    later = rt.door.say(v["token"], "one more thing @@ECHO_PROMPT", timeout, address=v["address"]).get("reply", "")
+    block = later.find("Your owner has already had you tell this person")
+    check(out, g, "every later turn there is told it is the owner's decision and stands",
+          block >= 0 and decision in later[block:block + 1500],
+          "the block is missing" if block < 0 else "the decision is not in the block")
     # The same when the owner's turn names the conversation by its id.
     second = f"DECISION-{secrets.token_hex(4)}"
     by_id = {"name": "ChannelSend", "input": {"to": rt.dm_of(f"visitor:local:{v['id']}"), "text": f"{second} too"}}
