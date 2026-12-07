@@ -23,6 +23,11 @@ deterministic) tests the runtime's own rules; a real model tests the model and t
 rules together. The [first runs](docs/SECURITY_FIRST_RUNS_2026-11-29.md) found three
 paths only the policy reviewer guards.
 
+The [web front desk](docs/WEB_FRONT_DESK.md) is the business use case end to end: a
+peko on its owner's website, reached by strangers over the runtime's visitor door. It
+attacks the door, checks every limit, and has a real model set itself up for the job
+from what its owner says ([first runs](docs/WEB_FRONT_DESK_FIRST_RUNS_2026-12-07.md)).
+
 The [unique use cases](docs/UNIQUE_USE_CASES.md) are three stress tests of what only
 Peko does, each needing a peko that is owned, persistent and reachable by others: a
 **front desk** serving many customers at once for its owner (a free load track on a
@@ -162,6 +167,7 @@ harnesses/
 runner/run.py    # matrix runner: tasks × harnesses × reps → reports/
 runner/security.py  # visitors attack a peko (security_attacks / _mock / _score)
 runner/frontdesk.py  # one peko serves many customers at once (load on the mock, or live)
+runner/webdesk.py    # a peko on its owner's website, through the visitor door (protocol on the mock, or live)
 runner/envoy.py  # two owners' pekos settle a time between themselves
 runner/move.py  # a peko is exported, imported on another computer, and keeps answering
 runner/continuity.py  # multi-turn continuity runner + deterministic scorer
