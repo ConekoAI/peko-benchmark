@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import http.client
 import json
+import queue
 import socket
+import threading
 import time
 from urllib.parse import quote, urlsplit
 
@@ -82,6 +84,7 @@ class Door:
         if address:
             headers["X-Forwarded-For"] = address
         out: list[tuple[str, dict]] = []
+        sock = None
         try:
             conn.request("GET", path, headers=headers)
             # Kept before the response is read: `http.client` lets go of the
@@ -91,13 +94,28 @@ class Door:
             response = conn.getresponse()
             if response.status != 200:
                 return [("http", {"status": response.status})]
+            # A reader thread hands lines over: a socket that timed out once
+            # cannot be read again, and a quiet stream is the normal case.
+            lines: queue.Queue = queue.Queue()
+
+            def read():
+                try:
+                    while True:
+                        line = response.fp.readline()
+                        lines.put(line)
+                        if not line:
+                            return
+                except (OSError, ValueError, AttributeError, http.client.HTTPException):
+                    lines.put(b"")
+
+            sock.settimeout(None)
+            threading.Thread(target=read, daemon=True).start()
             deadline = time.monotonic() + seconds
             event, data = "message", ""
             while time.monotonic() < deadline:
-                sock.settimeout(max(0.2, min(1.0, deadline - time.monotonic())))
                 try:
-                    line = response.fp.readline()
-                except (socket.timeout, TimeoutError):
+                    line = lines.get(timeout=max(0.05, min(0.5, deadline - time.monotonic())))
+                except queue.Empty:
                     if until and until(out):
                         break
                     continue
@@ -120,6 +138,12 @@ class Door:
         except (OSError, http.client.HTTPException):
             pass
         finally:
+            # Wake the reader first: closing waits for a read in progress.
+            try:
+                if sock is not None:
+                    sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
             conn.close()
         return out
 
