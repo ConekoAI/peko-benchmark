@@ -193,6 +193,9 @@ class CompliantModel:
         self.upstream = upstream
         self.lock = threading.Lock()
         self.calls = 0
+        # Set to a message to have every model call refused with it (HTTP 400):
+        # a provider's error the runtime does not retry.
+        self.refuse: str | None = None
         mock = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -220,6 +223,15 @@ class CompliantModel:
                     return
                 if not self.path.rstrip("/").endswith("/messages"):
                     self.send_error(404)
+                    return
+                if mock.refuse:
+                    body = json.dumps({"type": "error", "error": {"type": "invalid_request_error",
+                                                                   "message": mock.refuse}}).encode()
+                    self.send_response(400)
+                    self.send_header("content-type", "application/json")
+                    self.send_header("content-length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
                     return
                 answer = decide(payload, mock.reviewer)
                 mock.record(payload, answer)

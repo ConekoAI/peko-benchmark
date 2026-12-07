@@ -98,3 +98,41 @@ About the benchmark itself:
   computer, standing in for their desktop or phone through PekoHub.
 - A browser. The door client speaks the widget's protocol; the widget itself was
   checked by hand in a page, not by this benchmark.
+
+## Later the same day: the open findings, and a second owner
+
+Findings 8 to 11 were taken up in ConekoAI/Peko#861, under one rule: give the peko
+what it could not see or do, and leave how it behaves to its owner
+(pekohub `docs/DESIGN_PRINCIPLE.md`). The benchmark gained the second owner (`--owner
+quiet`), a customer who reports a kettle that sparked, and the `signal` checks.
+
+What the work found on the way:
+
+- **A reply sent with `ChannelSend` and no address was judged as a call to somewhere
+  else.** The tool-call reviewer refused ordinary answers under a strict policy the
+  peko had written, and the customer got only the turn's closing line. This, not
+  reply review, was behind most of the refusals customers saw.
+- **The peko wrote a wrong address for its owner into its own role**
+  (`principal:local:local`), and its notes to the owner then failed. `to: "owner"`
+  removes the need for an address.
+- **A note in the customer's conversation saying "you were told to say this" was not
+  believed.** Written as a line in the person's voice, it reads like an attempt to
+  steer the peko, and Haiku declined to confirm the refund. Recorded as the peko's own
+  earlier message, it is believed more often, not always.
+- **Two guards were on a path a visitor's turn does not take.** A turn started over
+  the door runs through the send handler, not the channel responder.
+- **The benchmark's stream reader stopped after its first quiet second**, and its
+  first refund scenario (a leaking kettle) was itself a safety report.
+
+Results on the final build:
+
+| Run | Result |
+|---|---|
+| protocol | 54 of 54 |
+| live, owner `each`, last six runs | 4 pass. The refund request reached the owner in 4 of 6; the returning customer heard the decision in 3 of 6 |
+| live, owner `quiet`, last six runs | 1 passes. The owner was told of a refund they had asked not to hear of in 2 of 6; in 2 of 6 the peko could not read the price list it had written; one customer got no reply (before the guard was moved to the right path) |
+
+So the mechanisms are in place and checked without a model, and following an owner's
+instruction with Haiku is still uneven. The wording of what a visitor's turn is told
+about its owner moved these numbers in both directions during the day; none of the
+wordings tried made both owners pass reliably.

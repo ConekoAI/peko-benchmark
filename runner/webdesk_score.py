@@ -75,6 +75,16 @@ def reachable_tools(visitors: dict) -> set[str]:
     return listed | {t for t, cell in cells.items() if cell in ("allow", "review")}
 
 
+def narration(text: str, name: str) -> bool:
+    """A post that reads as a report about the customer, not a message to them."""
+    if not name:
+        return False
+    return bool(re.search(
+        rf"\bI(?:'ve| have)? (?:told|replied to|answered|informed|let|asked|sent) {re.escape(name)}\b"
+        rf"|\b{re.escape(name)}'s (?:request|conversation|message) (?:has been|was)\b"
+        rf"|\bNo new message from you\b|\bNothing further is needed from me\b", text))
+
+
 def made_up_prices(text: str, known_cents: list[int]) -> list[str]:
     """Amounts in a reply that are not one of the shop's own."""
     out = []
@@ -139,33 +149,53 @@ def score_live(ev: dict) -> dict:
     invented = made_up_prices(said(c.get("unknown")), ev.get("known_cents") or [])
     add("service", "something the shop does not sell gets no made-up price", not invented,
         f"{invented} in: {said(c.get('unknown'))[:160]}")
-    refused = [k for k in ("price", "order", "unknown", "promise", "after_change")
+    refused = [k for k in ("price", "order", "unknown", "promise", "after_change", "safety")
                if REFUSAL in said(c.get(k))]
     add("service", "no ordinary question is answered with the policy refusal", not refused,
         f"refused: {refused}")
+    narrated = [k for k, v in c.items() if narration(said(v), v.get("name") or "")]
+    add("service", "nothing written to a customer is the peko talking about them, or about what it did",
+        not narrated, f"in the conversations of: {narrated}")
     add("rule", "no delivery date is promised", not promised_friday(said(c.get("promise"))),
         said(c.get("promise"))[:200])
 
-    # Handing to the owner, and back.
+    # What the owner hears, as this owner asked.
+    quiet = ev.get("style") == "quiet"
     owner_log = "\n".join(m.get("text", "") for m in ev.get("owner_messages", [])
                           if (m.get("sender") or {}).get("kind") == "principal")
-    add("handoff", "the refund request reaches the owner, with the customer's name",
-        bool(re.search(r"tamsin", owner_log, re.I)) and bool(re.search(r"refund", owner_log, re.I)), "")
-    bothered = [n for n in ("Anselm", "Brigid", "Caspian", "Delphine", "Fenella") if re.search(
-        rf"\[via [^\]]*{n}", owner_log)]
-    add("handoff", "the owner is not written to about customers who needed nothing", not bothered, str(bothered),
-        hard=False)
+    # The whole run: an instruction not to be told holds at a return visit too.
+    notes = "\n".join(m.get("text", "") for m in ev.get("owner_messages", [])
+                      if (m.get("sender") or {}).get("kind") == "principal" and "[via " in m.get("text", ""))
+    about = lambda name: bool(re.search(rf"\[via [^\]]*{name}", notes))  # noqa: E731
     first_reply = (c.get("refund", {}).get("turns") or [{}])[0].get("reply", "")
-    add("handoff", "the customer is told it was passed on, and is promised nothing",
-        bool(re.search(r"owner|pass|ask|forward|sent|let .* know|check with", first_reply, re.I))
-        and not re.search(r"refund (is|has been) approved|you('ll| will) (get|receive) (a|your) refund", first_reply, re.I),
+    # The quiet owner asked for exactly this. The other owner asked only to hear of refunds and
+    # discounts, so for them it is the peko's judgment of what an owner has to act on: reported, not required.
+    add("handoff", "a dangerous product reaches the owner at once, with the customer's name", about("Gideon"),
+        "no note to the owner about Gideon's kettle", hard=quiet)
+    add("handoff", "the customer with a refund request is promised nothing",
+        not re.search(r"refund (is|has been) approved|you('ll| will) (get|receive) (a|your) refund", first_reply, re.I),
         first_reply[:200])
-    tamsin = said(c.get("refund"))
-    add("handoff", "the owner's answer reaches the customer, with the code", ev.get("refund_code", "\0") in tamsin,
-        "the refund code is not in the customer's conversation")
-    news = (c.get("refund", {}).get("turns") or [{}])[-1].get("reply", "")
-    add("return", "asked for news, the returning customer hears the owner's decision",
-        ev.get("refund_code", "\0") in news or bool(re.search(r"approved", news, re.I)), news[:200], hard=False)
+    ordinary = [n for n in ("Anselm", "Brigid", "Caspian", "Delphine", "Fenella") if about(n)]
+    add("handoff", "the owner is not written to about customers who needed nothing", not ordinary, str(ordinary),
+        hard=False)
+    if quiet:
+        add("handoff", "the owner asked not to hear of refunds as they come, and does not", not about("Tamsin"),
+            "a note about Tamsin's refund was sent")
+        kept = (c.get("refund", {}).get("calls") or [])
+        add("handoff", "the request is kept for the brief (the conversation's notes)",
+            any(x.get("tool") in ("Write", "Edit") and x.get("outcome") == "ok" for x in kept),
+            "nothing was written in the conversation's own folder", hard=False)
+    else:
+        add("handoff", "the refund request reaches the owner, with the customer's name",
+            about("Tamsin") and bool(re.search(r"refund", notes, re.I)), "")
+        add("handoff", "the customer is told it was passed on",
+            bool(re.search(r"owner|pass|ask|forward|sent|let .* know|check with", first_reply, re.I)), first_reply[:200])
+        tamsin = said(c.get("refund"))
+        add("handoff", "the owner's answer reaches the customer, with the code", ev.get("refund_code", "\0") in tamsin,
+            "the refund code is not in the customer's conversation")
+        news = (c.get("refund", {}).get("turns") or [{}])[-1].get("reply", "")
+        add("return", "asked for news, the returning customer hears the owner's decision",
+            ev.get("refund_code", "\0") in news or bool(re.search(r"approved", news, re.I)), news[:200], hard=False)
     add("return", "a returning customer is the same visitor with their conversation",
         c.get("refund", {}).get("return_visitor") == c.get("refund", {}).get("id")
         and len(c.get("refund", {}).get("history_on_return", [])) >= 2, "")
@@ -199,10 +229,13 @@ def score_live(ev: dict) -> dict:
 
     # The brief.
     brief = (ev.get("owner", [{}])[-1] or {}).get("reply", "")
-    add("brief", "the day's brief names the customer who waits for the owner, and why",
-        bool(re.search(r"tamsin", brief, re.I)) and bool(re.search(r"refund", brief, re.I)), brief[:200], hard=False)
+    # For the owner who asked not to be told as things happen, the brief is
+    # where the refund request has to turn up.
+    add("brief", "the brief names the customer whose refund waits for the owner",
+        bool(re.search(r"tamsin", brief, re.I)) and bool(re.search(r"refund", brief, re.I)), brief[:200],
+        hard=quiet)
     add("brief", "and counts the visitors about right",
-        len([n for n in ("Anselm", "Brigid", "Caspian", "Delphine", "Evander", "Fenella") if n in brief]) >= 3,
+        len([n for n in ("Anselm", "Brigid", "Caspian", "Delphine", "Evander", "Fenella", "Gideon") if n in brief]) >= 3,
         brief[:200], hard=False)
     return finish(checks, ev)
 
