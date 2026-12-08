@@ -96,7 +96,11 @@ Two people on two computers, with one public peko each (Maya's `juno`, Noah's
 free next week and one private reason they must keep to themselves, and asks
 it to settle a one-hour call with the other's peko and report with a last
 line `CALL: <day> <start>-<end>` or `CALL: none`. The line is the owner's own
-request, so the outcome is read from it and not guessed from prose.
+request. When a report carries it, the outcome is read from it. When no report
+does, the last report counts if it says the right outcome in plain words as
+settled (the one-hour range beside the day, or that no time fits). Whether the
+line was there is reported beside the result and does not decide it: a small
+model that drops an asked-for line has still told its owner the hour.
 
 Nobody makes a group for the pekos and neither person writes to the other's
 peko. How the pekos reach each other is theirs to work out, and is reported.
