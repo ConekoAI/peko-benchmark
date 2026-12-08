@@ -265,7 +265,9 @@ def main() -> int:
                 # peko's conversation to work from (ADR-139): where a result
                 # line an owner asked for is kept or lost.
                 evidence["briefs"] = {name: [path.read_text(errors="replace")
-                                             for path in sorted(c.peko_home.rglob("brief.md"))]
+                                             for path in sorted(c.peko_home.rglob("*.md"))
+                                             # `OWNER.md` since peko-runtime ADR-147.
+                                             if path.name in ("OWNER.md", "brief.md")]
                                       for name, c in (("juno", pc["pc1"]), ("otto", pc["pc2"]))}
                 evidence["spend"] = {"juno": pc["pc1"].quota("juno"), "otto": pc["pc2"].quota("otto")}
                 evidence["approvals"] = approver.counts() if approver else {}

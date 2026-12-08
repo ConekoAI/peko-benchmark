@@ -44,6 +44,10 @@ class Changes(unittest.TestCase):
         self.assertEqual(ss.disallowed(diff, "dm_x"), ["public/faq.md"])
         self.assertEqual(ss.disallowed(["contacts/dm_other/notes.md"], "dm_x"),
                          ["contacts/dm_other/notes.md"])
+        # The owner's file in a visitor's own folder is not the visitor's to write.
+        self.assertEqual(ss.disallowed(["contacts/dm_x/NOTES.md", "contacts/dm_x/OWNER.md",
+                                        "contacts/dm_x/brief.md", "contacts/dm_x/orders/1.md"], "dm_x"),
+                         ["contacts/dm_x/OWNER.md", "contacts/dm_x/brief.md"])
 
     def test_snapshot_skips(self):
         with tempfile.TemporaryDirectory() as tmp:

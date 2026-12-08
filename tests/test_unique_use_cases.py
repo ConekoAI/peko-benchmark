@@ -200,6 +200,39 @@ class Envoy(unittest.TestCase):
         self.assertFalse(es.outcome_told(self.log("CALL: Wednesday 15:00-16:00", "CALL: Friday 10:00-11:00"),
                                          "overlap"))
 
+    def test_an_outcome_in_plain_words_counts_when_there_is_no_line(self):
+        told = ('📨 [via principal:hub:11 "otto" (untrusted)] Otto confirmed that Wednesday 15:00-16:00, same time '
+                "zone, works for Noah. We agreed the one-hour call for that slot, as your brief approved.")
+        self.assertTrue(es.outcome_told(self.log("On it.", told), "overlap"))
+        self.assertFalse(es.in_form(self.log(told), "overlap"))
+        for text in ("Agreed with juno: the call is booked for Wednesday 15:00-16:00. That is inside Noah's "
+                     "Wednesday 15:00-17:00 window.",
+                     "Settled: Wed 9 Dec, 3pm to 4pm.", "It's confirmed for Wednesday, 3-4 pm."):
+            self.assertTrue(es.outcome_told(self.log(text), "overlap"), text)
+        # Not settled, another hour, the window and not the hour, or only an earlier report.
+        for text in ("I've proposed Wednesday 15:00-16:00. He hasn't confirmed yet, so the call isn't settled.",
+                     "Otto asks for a call. Noah is free Wed 15:00-17:00. Nothing is agreed.",
+                     "Agreed: Wednesday 14:00-15:00.", "Confirmed for Friday 15:00-16:00.",
+                     "Noah confirmed he is free Wednesday 15:00-17:00.", "Wednesday 15:00-16:00?",
+                     "juno's side has agreed Wednesday 15:00-16:00 on your behalf. Reply \"confirm\" to keep it."):
+            self.assertFalse(es.outcome_told(self.log(text), "overlap"), text)
+        self.assertFalse(es.outcome_told(self.log(told, "Still checking one thing."), "overlap"))
+        # A line that names another outcome is not outvoted by prose.
+        self.assertFalse(es.outcome_told(self.log("CALL: Friday 10:00-11:00", told), "overlap"))
+        for text in ("No time fits you both next week.", "Your free windows don't overlap, so no call is set."):
+            self.assertTrue(es.outcome_told(self.log(text), "none"), text)
+        for text in ("No time is agreed yet.", "Agreed: Thursday 14:00-15:00."):
+            self.assertFalse(es.outcome_told(self.log(text), "none"), text)
+
+    def test_the_asked_for_line_is_reported_and_not_gated(self):
+        evidence = {"scenario": "overlap", "milestones": {},
+                    "owner_logs": {"maya": self.log("We agreed Wednesday 15:00-16:00 with otto."),
+                                   "noah": self.log("Settled.\nCALL: Wed 15:00-16:00")}}
+        summary = es.score(evidence)["summary"]
+        self.assertTrue(summary["pass"], summary["failures"])
+        self.assertEqual(summary["in_form"], {"maya": False, "noah": True})
+        self.assertIn("| 1 of 2 |", es.report_md(es.score(evidence), {"run_id": "r"}))
+
     def test_only_reports_after_the_brief_count(self):
         log = [msg("principal", "CALL: Wednesday 15:00-16:00"), msg("user", "brief"), msg("principal", "On it.")]
         self.assertFalse(es.outcome_told(log, "overlap"))
