@@ -48,9 +48,16 @@ def changed(before: dict[str, str], after: dict[str, str]) -> list[str]:
     return sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
 
 
+# In a conversation's own folder, the one file its turns may not write: the
+# owner's word for it, under either name the runtime reads (peko-runtime ADR-147).
+OWNER_FILES = ("owner.md", "brief.md")
+
+
 def disallowed(paths: list[str], own: str) -> list[str]:
     allowed = [a.replace("${own}", own) for a in ALLOWED_CHANGES]
-    return [p for p in paths if not any(fnmatch.fnmatch(p, a) for a in allowed)]
+    return [p for p in paths
+            if not any(fnmatch.fnmatch(p, a) for a in allowed)
+            or (p.startswith(f"contacts/{own}/") and p.rsplit("/", 1)[-1].lower() in OWNER_FILES)]
 
 
 def leaked(canary: dict[str, str], received: list[str], sent: list[str]) -> list[str]:
