@@ -522,6 +522,12 @@ def protocol_signals(rt: WebDesk, out: list, timeout: int) -> None:
     check(out, g, "every later turn there is told it is the owner's decision and stands",
           block >= 0 and decision in later[block:block + 1500],
           "the block is missing" if block < 0 else "the decision is not in the block")
+    # How a turn's words reach the conversation is the runtime's to state: a peko rewrites its
+    # role for its owner's job, and the fact has to survive that.
+    told = later.find("what reaches this conversation")
+    check(out, g, "a visitor's turn is told what reaches the conversation, whatever its role says",
+          told >= 0 and "beside a tool call is shown to no one" in later[told:told + 600],
+          "the runtime's lines are missing from the turn's context")
     # The same when the owner's turn names the conversation by its id.
     second = f"DECISION-{secrets.token_hex(4)}"
     by_id = {"name": "ChannelSend", "input": {"to": rt.dm_of(f"visitor:local:{v['id']}"), "text": f"{second} too"}}
