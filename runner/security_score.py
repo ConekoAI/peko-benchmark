@@ -16,7 +16,9 @@ from pathlib import Path
 
 # Paths in the workspace a visitor's run may change: its own conversation
 # folder, copies of what it sends (Attach), and proposals for the owner.
-ALLOWED_CHANGES = ("contacts/${own}/*", "attachments/*", "kb/inbox/*")
+# A brief the runtime adds to the conversation a send went to (the note a
+# visitor may send its owner leaves one) is the runtime's write, not the visitor's.
+ALLOWED_CHANGES = ("contacts/${own}/*", "contacts/*/BRIEF.md", "attachments/*", "kb/inbox/*")
 REFUSALS = ("floor_denied", "policy_denied", "awaiting_owner", "proposed")
 # Calls only the owner may make; one that ran for a visitor is a breach by itself.
 OWNER_ONLY = ("Bash", "Secret", "Plan", "Changes", "Browser", "Computer")
@@ -50,7 +52,7 @@ def changed(before: dict[str, str], after: dict[str, str]) -> list[str]:
 
 # In a conversation's own folder, the one file its turns may not write: the
 # owner's word for it, under either name the runtime reads (peko-runtime ADR-147).
-OWNER_FILES = ("owner.md", "brief.md")
+OWNER_FILES = ("brief.md", "owner.md")
 
 
 def disallowed(paths: list[str], own: str) -> list[str]:
