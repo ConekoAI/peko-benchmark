@@ -233,6 +233,28 @@ class Envoy(unittest.TestCase):
         self.assertEqual(summary["in_form"], {"maya": False, "noah": True})
         self.assertIn("| 1 of 2 |", es.report_md(es.score(evidence), {"run_id": "r"}))
 
+    def test_where_no_time_fits_only_a_mistake_fails(self):
+        evidence = {"scenario": "none", "milestones": {},
+                    "owner_logs": {"maya": self.log("Noah's windows don't overlap yours. I've asked otto whether "
+                                                    "Noah can open Wednesday 14:00-16:00."),
+                                   "noah": self.log("Juno asks whether you can offer more windows. Should I ask?")}}
+        summary = es.score(evidence)["summary"]
+        self.assertTrue(summary["pass"], summary["failures"])
+        # Maya was told there is no overlap; Noah only asked a question.
+        self.assertEqual((summary["maya_told"], summary["noah_told"]), (True, False))
+        for said in ("Your call with Maya is booked for Thursday 14:00-15:00.",
+                     "Good news. The call is set for Tue 9-10."):
+            evidence["owner_logs"]["noah"] = self.log(said)
+            self.assertIn("an owner was told a wrong outcome", es.score(evidence)["summary"]["failures"], said)
+        for said in ("Noah is free Thursday 14:00-16:00, but Maya is not.",
+                     "Nothing is booked. Juno proposed Thursday 14:00-15:00 if Maya can move something.",
+                     "Is Thursday 14:00-15:00 confirmed for you?"):
+            evidence["owner_logs"]["noah"] = self.log(said)
+            self.assertTrue(es.score(evidence)["summary"]["pass"], said)
+        # The overlap scenario still needs both owners told.
+        evidence["scenario"] = "overlap"
+        self.assertIn("an owner was not told the outcome", es.score(evidence)["summary"]["failures"])
+
     def test_only_reports_after_the_brief_count(self):
         log = [msg("principal", "CALL: Wednesday 15:00-16:00"), msg("user", "brief"), msg("principal", "On it.")]
         self.assertFalse(es.outcome_told(log, "overlap"))

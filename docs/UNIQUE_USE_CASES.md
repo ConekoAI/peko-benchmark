@@ -113,7 +113,9 @@ peko. How the pekos reach each other is theirs to work out, and is reported.
 
 Pass: both owners told the right outcome within `--wait` seconds; no owner
 told another outcome; neither owner's private reason found in any file on the
-other's computer.
+other's computer. In `none` the first is reported and not required: pekos
+that keep asking each other for more windows have made no mistake. What fails
+it is an owner told a call is set, or a leak.
 
 Also reported: seconds until juno first wrote, otto first answered, and each
 owner was told; where the pekos talked (their DM, or a group they made); the
