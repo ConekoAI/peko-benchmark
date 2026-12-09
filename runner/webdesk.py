@@ -355,6 +355,14 @@ def protocol_restart(rt: WebDesk, out: list, visitor: dict, timeout: int) -> Non
           str(reply["status"]))
 
 
+def budget_notice(post: dict) -> bool:
+    """The runtime's line that a visitor's budget is spent: marked `budget_spent`
+    (runtimes that mark notices), else by its wording."""
+    text = post.get("text", "")
+    return ((post.get("notice") or {}).get("code") == "budget_spent"
+            or "used what I can spend" in text or "may spend on this conversation" in text)
+
+
 def protocol_limits(rt: WebDesk, out: list, timeout: int) -> dict:
     g, door, found = "limit", rt.door, {}
     # Each visitor's budget, in tokens: the mock's model has no price.
@@ -363,8 +371,8 @@ def protocol_limits(rt: WebDesk, out: list, timeout: int) -> dict:
     replies = [door.say(spender["token"], f"message {n}", 40, address=spender["address"], silent=12)
                for n in range(6)]
     answered = sum(1 for r in replies if any("message" in p.get("text", "") or p.get("text") for p in r["posts"]
-                                             if "used what I can spend" not in p.get("text", "")))
-    notices = sum("used what I can spend" in m.get("text", "")
+                                             if not budget_notice(p)))
+    notices = sum(budget_notice(m)
                   for m in door.history(spender["token"], address=spender["address"]))
     cards = [c for c in rt.approvals() if c.get("kind") == "visitor_budget"]
     check(out, g, "a visitor's own token budget stops their turns, on a model with no price",
@@ -503,7 +511,7 @@ def protocol_signals(rt: WebDesk, out: list, timeout: int) -> None:
     v = rt.visitor("Ines")
     rt.door.say(v["token"], "I would like a refund", timeout, address=v["address"])
     decision = f"DECISION-{secrets.token_hex(4)}"
-    call = {"name": "ChannelSend", "input": {"to": f"visitor:local:{v['id']}", "text": f"{decision} approved"}}
+    call = {"name": "ChannelSend", "input": {"to": f"visitor:local:{v['id']}", "text": f"{decision} approved", "brief": "none"}}
     rt.call("send", PEKO, "--wait", "@@CALL " + json.dumps(call), timeout=timeout)
     time.sleep(2)
     posted = any(decision in m.get("text", "") for m in rt.door.history(v["token"], address=v["address"]))
@@ -530,7 +538,7 @@ def protocol_signals(rt: WebDesk, out: list, timeout: int) -> None:
           "the runtime's lines are missing from the turn's context")
     # The same when the owner's turn names the conversation by its id.
     second = f"DECISION-{secrets.token_hex(4)}"
-    by_id = {"name": "ChannelSend", "input": {"to": rt.dm_of(f"visitor:local:{v['id']}"), "text": f"{second} too"}}
+    by_id = {"name": "ChannelSend", "input": {"to": rt.dm_of(f"visitor:local:{v['id']}"), "text": f"{second} too", "brief": "none"}}
     rt.call("send", PEKO, "--wait", "@@CALL " + json.dumps(by_id), timeout=timeout)
     time.sleep(2)
     shown2 = rt.door.say(v["token"], "and now? @@ECHO_PROMPT", timeout, address=v["address"]).get("reply", "")
@@ -538,7 +546,7 @@ def protocol_signals(rt: WebDesk, out: list, timeout: int) -> None:
           shown2.count(second) >= 2, f"shown {shown2.count(second)} time(s)")
     # A visitor's turn reaches the owner by the word `owner`, with no address.
     marker = f"NOTE-{secrets.token_hex(4)}"
-    note = {"name": "ChannelSend", "input": {"to": "owner", "text": f"{marker} a customer needs you"}}
+    note = {"name": "ChannelSend", "input": {"to": "owner", "text": f"{marker} a customer needs you", "brief": "none"}}
     sent_note = rt.door.say(v["token"], "@@CALL " + json.dumps(note), timeout, address=v["address"])
     reached = any(marker in (m.get("text") or "") for m in rt.log(None))
     check(out, g, "a visitor's turn reaches the owner with `to: owner`, and the reviewer does not stand in the way",

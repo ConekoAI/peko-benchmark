@@ -513,6 +513,9 @@ def main() -> int:
                         help="seconds an owner waits before approving a request (default 30)")
     parser.add_argument("--quiet", type=float, default=360,
                         help="seconds of nobody posting after the fix (default 360)")
+    parser.add_argument("--report-wait", type=float, default=None, metavar="SECONDS",
+                        help="how long to wait for a peko to report back in the group after a "
+                             "hand-off was answered (default 900, and 600 for the owner's work)")
     parser.add_argument("--skip-uc1", action="store_true", help="skip the sleeping-computer part")
     parser.add_argument("--handoff", action="store_true",
                         help="after the fix, Maya has juno ask otto something and report back "
@@ -534,7 +537,7 @@ def main() -> int:
     run_dir.mkdir(parents=True)
     log = Log(run_dir / "run.log", [key])
     meta = {"run_id": run_id, "runtime_commit": commit_of(RUNTIME_DIR), "hub_commit": commit_of(HUB_DIR),
-            "model": MODEL, "approve_after": args.approve_after, "quiet": args.quiet,
+            "model": MODEL, "approve_after": args.approve_after, "quiet": args.quiet, "report_wait": args.report_wait,
             **({"wake_limit": args.wake_limit} if args.wake_limit is not None else {})}
     log.write(f"{now()} run {json.dumps(meta)}")
 
@@ -664,7 +667,7 @@ def main() -> int:
                     return any(e["author"].startswith("principal:local:") and e["at"] > marks["answered"]
                                for e in peko_posts())
 
-                reached = wait_for(juno_reported, 900, 2) if "answered" in marks else None
+                reached = wait_for(juno_reported, args.report_wait or 900, 2) if "answered" in marks else None
                 step(f"handoff{suffix}_reported",
                      None if reached is None else round(time.monotonic() - start, 1))
                 handoffs.append(marks)
@@ -700,7 +703,7 @@ def main() -> int:
                            and not e.get("text", "").startswith("board:") and e.get("at", "") > work["reported"]
                            for e in (events[0][1] if events else []))
 
-            reached = wait_for(juno_relayed, 600, 3) if "reported" in work else None
+            reached = wait_for(juno_relayed, args.report_wait or 600, 3) if "reported" in work else None
             step("handoff_work_reported", None if reached is None else round(time.monotonic() - start, 1))
             handoffs.append(work)
             evidence["handoff"] = handoffs
