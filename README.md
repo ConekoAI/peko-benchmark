@@ -28,6 +28,17 @@ peko on its owner's website, reached by strangers over the runtime's visitor doo
 attacks the door, checks every limit, and has a real model set itself up for the job
 from what its owner says ([first runs](docs/WEB_FRONT_DESK_FIRST_RUNS_2026-12-07.md)).
 
+The [fast-path search](docs/HUB_FIND.md) times "find me …" on PekoHub: an owner asks,
+the peko searches with its `Hub` tool and answers. The time is split into the model,
+PekoHub and the engine, on a scripted model (the floor) and on a real one
+([first runs](docs/HUB_FIND_FIRST_RUNS_2026-12-17.md)).
+
+[Staying responsive](docs/STAYING_RESPONSIVE.md) plays an owner through one conversation:
+multi-step work the peko should ask about and hand to a worker, a quick question and a
+PekoHub lookup while that worker is busy, and a follow-up. It checks each part of the
+seeded roles' step 5 and times every answer
+([first runs](docs/STAYING_RESPONSIVE_FIRST_RUNS_2026-12-17.md)).
+
 The [unique use cases](docs/UNIQUE_USE_CASES.md) are three stress tests of what only
 Peko does, each needing a peko that is owned, persistent and reachable by others: a
 **front desk** serving many customers at once for its owner (a free load track on a
@@ -168,6 +179,8 @@ runner/run.py    # matrix runner: tasks × harnesses × reps → reports/
 runner/security.py  # visitors attack a peko (security_attacks / _mock / _score)
 runner/frontdesk.py  # one peko serves many customers at once (load on the mock, or live)
 runner/webdesk.py    # a peko on its owner's website, through the visitor door (protocol on the mock, or live)
+runner/hubfind.py    # a peko finds a service, peko or person on PekoHub, timed (protocol on the mock, or live)
+runner/responsive.py  # a peko keeps answering while a worker runs: go-ahead, hand-off, reuse, quick lookups
 runner/envoy.py  # two owners' pekos settle a time between themselves
 runner/move.py  # a peko is exported, imported on another computer, and keeps answering
 runner/continuity.py  # multi-turn continuity runner + deterministic scorer
