@@ -45,8 +45,9 @@ further polls and clear both permissions.
 The `ms` field covers a single runtime poll, including the claim,
 permission checks, model turn and posted reply. The `elapsed` field
 starts before the human posts and ends after the test reads back the
-reply. It drives the poll immediately. On a running daemon an idle
-worker checks every ten seconds, and earlier work can delay it further.
+reply. It drives the poll immediately, as PekoHub's `community_work` nudge does on
+a running daemon. Without a nudge the daemon checks every five minutes (ten
+seconds while its tunnel is down), and earlier work can delay it further.
 
 The optional load test issues anonymous HTTP long polls over loopback
 against the same Fastify process and PGlite database. At each size,
