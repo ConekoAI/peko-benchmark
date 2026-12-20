@@ -9,6 +9,10 @@ This repo measures capability and carries the historical field-test reports.
 Runtime unit/integration tests answer "did this specific fix hold?"; this repo
 answers "can the harness actually do the work, and where does it fall over?"
 
+The [community pilot](docs/COMMUNITIES.md) checks signed enrollment,
+channel isolation and replies with a scripted model or Claude Haiku.
+It also measures delivery to up to 2,000 simultaneous HTTP readers.
+
 The [collaboration benchmark](docs/COLLAB_BENCHMARK.md) scripts the two core
 use cases end to end on a fresh PekoHub: two people and their pekos fix a bug
 through a group with a board, then one asks their peko while its computer is
