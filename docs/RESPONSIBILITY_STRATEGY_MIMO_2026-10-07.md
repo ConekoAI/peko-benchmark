@@ -7,7 +7,7 @@ produced only one delivery. This does not demonstrate that workflows are an
 ineffective strategy, or that either harness has a persistent-agent advantage.
 
 The native surfaces were tested separately before inference. Runtime
-[PR #429](https://github.com/ConekoAI/peko-runtime/pull/429) fixed missing
+[PR #429](https://github.com/peko-labs/peko/pull/429) fixed missing
 principal-name context in conversational/spawned/resumed Workflow execution.
 Its regression failed before the fix, then passed; all 2,757 library tests,
 formatting, clippy, boundaries and CI passed. Native Peko and OpenClaw probes
@@ -91,7 +91,7 @@ while assistant transcripts contain 17. The strict transcript-equality gate
 remains failed. No argument substitution was observed among joined calls.
 
 The observed trunk-address defect is fixed in
-[PR #430](https://github.com/ConekoAI/peko-runtime/pull/430) with a real SessionTool
+[PR #430](https://github.com/peko-labs/peko/pull/430) with a real SessionTool
 list → history/status/scoped-list regression from a child caller, reproduced
 failing before the change and passing afterward. All 2,758 library tests,
 formatting, clippy, boundary checks and CI pass; the PR is merged. The display form is

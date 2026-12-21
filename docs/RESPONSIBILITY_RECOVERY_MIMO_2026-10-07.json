@@ -5,7 +5,7 @@
   "model": "mimo-v2.6-flash",
   "benchmark_source": "2cccefd0ddeea8b398c651c7b1810d74b727f773",
   "runtime_source": "6f3c70a636357c7753c17bad8aff469c6f2f9d05",
-  "runtime_pull_request": "https://github.com/ConekoAI/peko-runtime/pull/424",
+  "runtime_pull_request": "https://github.com/peko-labs/peko/pull/424",
   "runner_matches_pre_fix_pair": true,
   "launch_mode": "concurrent_isolated_native_homes",
   "cost_basis": "payg_reference_not_subscription_charge",

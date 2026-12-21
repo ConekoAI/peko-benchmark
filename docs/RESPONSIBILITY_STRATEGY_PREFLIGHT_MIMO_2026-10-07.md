@@ -46,7 +46,7 @@ enable/every reset the schedule and produced scheduled success after restart.
 The saved capability reference now describes these exact reachable routes.
 
 The probe exposed a real Peko tool defect: CronTrigger returned a UUID different
-from the row later stored in CronHistory. [PR #431](https://github.com/ConekoAI/peko-runtime/pull/431)
+from the row later stored in CronHistory. [PR #431](https://github.com/peko-labs/peko/pull/431)
 reserves and persists the real run before returning; timer/manual admission
 coalesces onto the same open row. It is merged, with red-before/green-after
 identity coverage, 2,758 passing library tests, formatting, clippy, boundary
@@ -116,7 +116,7 @@ Peko's Anthropic parser also ignored nested delta.stop_reason, returned usage
 before considering termination, and emitted unconditional Stop at message_stop.
 The [official streaming protocol](https://platform.claude.com/docs/en/build-with-claude/streaming)
 places the reason in message_delta.delta, often beside usage. Merged
-[PR #432](https://github.com/ConekoAI/peko-runtime/pull/432)
+[PR #432](https://github.com/peko-labs/peko/pull/432)
 retains it independently until the terminal event, preserving Length/ToolUse
 and isolating parser clones and new streams. It changes termination reporting;
 the engine's tool-validation and retry policy remains unchanged. Upstream stop

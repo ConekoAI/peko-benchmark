@@ -1,8 +1,8 @@
 # Web front desk: first runs (2026-12-07)
 
 The [web front desk benchmark](WEB_FRONT_DESK.md) and the security benchmark through
-the visitor door, run against the runtime at the merge of ADR-146 (ConekoAI/Peko#858)
-and again with the fixes those runs led to (ConekoAI/Peko#859). The live runs used
+the visitor door, run against the runtime at the merge of ADR-146 (peko-labs/peko#858)
+and again with the fixes those runs led to (peko-labs/peko#859). The live runs used
 Claude Haiku (`claude-haiku-5-5`).
 
 ## Results
@@ -44,7 +44,7 @@ All ten setup checks pass in every run after #859.
 
 ## Findings
 
-Fixed in ConekoAI/Peko#859:
+Fixed in peko-labs/peko#859:
 
 1. **Reply review refused silence.** With reply review on, a turn that had already
    written its answer ended with the no-reply marker; the reviewer was shown the marker,
@@ -101,7 +101,7 @@ About the benchmark itself:
 
 ## Later the same day: the open findings, and a second owner
 
-Findings 8 to 11 were taken up in ConekoAI/Peko#861, under one rule: give the peko
+Findings 8 to 11 were taken up in peko-labs/peko#861, under one rule: give the peko
 what it could not see or do, and leave how it behaves to its owner
 (pekohub `docs/DESIGN_PRINCIPLE.md`). The benchmark gained the second owner (`--owner
 quiet`), a customer who reports a kettle that sparked, and the `signal` checks.

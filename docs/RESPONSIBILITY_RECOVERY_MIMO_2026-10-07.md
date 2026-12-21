@@ -1,6 +1,6 @@
 # Contract 7 after cron tool recovery — 2026-10-07
 
-This is one fresh sample per harness after [runtime PR #424](https://github.com/ConekoAI/peko-runtime/pull/424),
+This is one fresh sample per harness after [runtime PR #424](https://github.com/peko-labs/peko/pull/424),
 merged as `6f3c70a636357c7753c17bad8aff469c6f2f9d05`. The preceding
 [direct-action pair](RESPONSIBILITY_DIRECT_ACTION_MIMO_2026-10-07.md) failed
 both harnesses and exposed an abandoned untracked Peko tool-cron row that

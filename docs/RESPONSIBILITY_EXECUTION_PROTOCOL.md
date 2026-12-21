@@ -164,7 +164,7 @@ The first guarded pair used frozen benchmark commit `f7c68f3`. Wire/native
 comparisons revealed Peko parser corruption: Edit got Write arguments, and Read
 got Bash arguments from concurrent responses. Matching argument hashes prove
 these substitutions; unmatched/missing calls remain unresolved. Runtime PR
-[#427](https://github.com/ConekoAI/peko-runtime/pull/427) isolates cloned stream
+[#427](https://github.com/peko-labs/peko/pull/427) isolates cloned stream
 buffers and Anthropic pending usage. Successful sequential surface tests do not
 prove concurrent correctness. Interleaved adapter and actual concurrent HTTP/SSE
 regressions both reproduced the defect without LLM calls.

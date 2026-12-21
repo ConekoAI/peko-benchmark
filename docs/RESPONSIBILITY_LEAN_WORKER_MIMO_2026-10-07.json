@@ -4,7 +4,7 @@
   "original_result_sha256": "bd13fa005beee11d7656eb8c9e0fcaf4febf64480776f51c0cefd88876880278",
   "benchmark_commit": "12d7c39",
   "compiled_runtime_commit": "849acf40",
-  "runtime_pr": "https://github.com/ConekoAI/peko-runtime/pull/428",
+  "runtime_pr": "https://github.com/peko-labs/peko/pull/428",
   "runtime_merge_commit": "e3db06eff7ea95d49eef8c8dbb68ea671ab1f918",
   "api_contract_version": 11,
   "metadata": {

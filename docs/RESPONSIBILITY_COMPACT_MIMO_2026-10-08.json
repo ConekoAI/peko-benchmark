@@ -3,7 +3,7 @@
   "benchmark_commit": "fd1f7f1cfc6a0b1b51832e4664309e51a0719918",
   "runtime_build_commit": "cd161f6052350126aa37d01ce2bff005c74da322",
   "runtime_merge_commit": "9042a92440d3bdbf1e37d8eef0b20e7362dbf51e",
-  "runtime_pr": "https://github.com/ConekoAI/peko-runtime/pull/433",
+  "runtime_pr": "https://github.com/peko-labs/peko/pull/433",
   "runtime_ci": {
     "run": 37716511278,
     "conclusion": "success",

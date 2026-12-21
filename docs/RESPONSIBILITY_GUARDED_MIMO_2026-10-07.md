@@ -4,7 +4,7 @@ The audit found a real Peko runtime failure: concurrent provider streams shared
 tool argument buffers and usage state. Valid model calls reached the native
 dispatcher with another stream's arguments. This prevents attributing the
 original Peko failure solely to prompting or model competence. The fix is merged
-in [runtime PR #427](https://github.com/ConekoAI/peko-runtime/pull/427).
+in [runtime PR #427](https://github.com/peko-labs/peko/pull/427).
 
 The first guarded pair used contract 10, common action service v1, prepared
 empty native organization, MiMo v2.6 Flash, thinking disabled, 4096 maximum
@@ -56,7 +56,7 @@ stream behavior.
 Peko's default file/shell directory differs from its principal KB. Contract 10
 corrected the benchmark's misleading relative-path guidance to require absolute
 paths anchored to the runtime-advertised principal workspace. Runtime
-[PR #426](https://github.com/ConekoAI/peko-runtime/pull/426), now merged, also
+[PR #426](https://github.com/peko-labs/peko/pull/426), now merged, also
 corrected CronCreate's false promise that scheduled tool calls cost no LLM tokens:
 fixed dispatch avoids a scheduler model call, but an invoked Agent can call models.
 

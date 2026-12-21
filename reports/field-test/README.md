@@ -83,7 +83,7 @@ The command-line loop was dry-run by a developer following the guides on `v0.1.0
 (2026-10-26, macOS arm64, MiMo v2.6 Flash, a throwaway home) and all passed.
 - **Timings:** install 41 s, `create` 92 s, and the 3-minute reminder
   arrived about a minute late.
-- **What it found:** the installer bug fixed in ConekoAI/peko-runtime#509
+- **What it found:** the installer bug fixed in peko-labs/peko#509
   (a missing `--install-dir` installed nothing), and two reminder P2s fixed
   in #510. `v0.1.0-rc.5` is the first candidate to carry both.
 
