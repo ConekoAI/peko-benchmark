@@ -110,7 +110,7 @@ Both owned daemon epochs were stopped; transcripts remain local and ignored.
 
 ## Runtime restart repair
 
-[Runtime PR #423](https://github.com/ConekoAI/peko-runtime/pull/423) repairs
+[Runtime PR #423](https://github.com/peko-labs/peko/pull/423) repairs
 first-open recovery in the daemon cron engine. An abandoned running Send is
 recorded as failed, with an explicit warning that its outcome may be partial.
 This releases the in-flight guard so the authored cadence can resume. Recovery

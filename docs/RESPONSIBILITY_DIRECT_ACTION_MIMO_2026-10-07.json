@@ -194,7 +194,7 @@
     }
   },
   "runtime_followup": {
-    "pull_request": "https://github.com/ConekoAI/peko-runtime/pull/424",
+    "pull_request": "https://github.com/peko-labs/peko/pull/424",
     "head_commit": "2eb607e62f56f5fe0dbda99b0c0870a5e2df1b50",
     "live_pair_predates_fix": true,
     "post_fix_live_validation": false,
@@ -203,7 +203,7 @@
     "final_focused_cron_tests_passed": 20,
     "state": "merged",
     "merge_commit": "6f3c70a636357c7753c17bad8aff469c6f2f9d05",
-    "ci_run": "https://github.com/ConekoAI/peko-runtime/actions/runs/37559898257",
+    "ci_run": "https://github.com/peko-labs/peko/actions/runs/37559898257",
     "ci_passed": [
       "module_boundaries",
       "workspace_dependencies",

@@ -23,7 +23,7 @@ does not explain its missed Cedar deadline.
 
 Peko's CronCreate description and `tool` parameter promise no LLM cost for fixed
 scheduled tool calls while naming Agent as an example. Agent can invoke models.
-[Runtime PR #426](https://github.com/ConekoAI/peko-runtime/pull/426), now merged,
+[Runtime PR #426](https://github.com/peko-labs/peko/pull/426), now merged,
 corrects that advertised cost promise to distinguish fixed dispatch from model
 calls performed by the invoked tool.
 

@@ -47,7 +47,7 @@ runs before trusting a change.
    to register the runtime). Use case 1 works from the desktop and, from the CLI,
    only in a DM that already exists. **Fixed**: the runtime signs the lookup
    with its own key and the Hub answers it as the runtime's person
-   (ConekoAI/peko-runtime and ConekoAI/pekohub `feat/runtime-directory-proof`);
+   (peko-labs/peko and peko-labs/pekohub `feat/runtime-directory-proof`);
    run `20261109T100538Z` uses it.
 2. **First-time pairs can't add each other's private pekos by name** until they
    share a group (by design, ADR-098). The pekos handled it well: juno explained

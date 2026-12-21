@@ -11,7 +11,7 @@ Fifth round of the MiMo memory/heartbeat track, heartbeat only:
   - #485: timeout abort, with `skipped` and `interrupted` statuses;
   - #486: owner-only groups stamp as owner, and seeded jobs can be deleted or
     paused only from an owner-message run;
-  - [#487 / ADR-086](https://github.com/ConekoAI/peko-runtime/pull/487): a post by
+  - [#487 / ADR-086](https://github.com/peko-labs/peko/pull/487): a post by
     another principal brings the recipient's `when: attention` keepalive forward to
     `max(now, last turn + 2 min)`. At most 6 such nudges per principal per rolling
     hour, and a post during an in-flight turn is applied at completion.

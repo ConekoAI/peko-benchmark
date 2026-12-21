@@ -3,11 +3,11 @@
 This follow-up re-runs the [2026-10-16 evaluation](MEMORY_HEARTBEAT_MIMO_2026-10-16.md)
 on peko-runtime master `b4500339`, which adds three fixes:
 
-- [#475](https://github.com/ConekoAI/peko-runtime/pull/475): trunk run admission
+- [#475](https://github.com/peko-labs/peko/pull/475): trunk run admission
   and inbox are keyed per principal.
-- [#476](https://github.com/ConekoAI/peko-runtime/pull/476): the hot-memory gate
+- [#476](https://github.com/peko-labs/peko/pull/476): the hot-memory gate
   holds whole writes, screens markdown entries and exempts genesis.
-- [#477](https://github.com/ConekoAI/peko-runtime/pull/477): `Cron update`
+- [#477](https://github.com/peko-labs/peko/pull/477): `Cron update`
   retunes seeded jobs in place, by-id calls stay in the caller's schedule, and
   store writes are locked.
 

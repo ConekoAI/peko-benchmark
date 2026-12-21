@@ -63,7 +63,7 @@ genesis tallies, cross-principal deliveries and source hashes.
 ## Setup
 
 - **Runtime.** peko-runtime `master` at `a795345e`, which includes ADR-080 rev
-  2/3, ADR-083, ADR-084 and the merged ADR-085 PR (ConekoAI/peko-runtime#474).
+  2/3, ADR-083, ADR-084 and the merged ADR-085 PR (peko-labs/peko#474).
   `peko` and `peko-daemon` were built together as a debug build.
 - **Model.** `profiles/mimo-v2.6-flash.sh` (Anthropic messages format; pricing
   hint $0.14/$0.28 per M input/output, cache read $0.0028/M). Decoding was not

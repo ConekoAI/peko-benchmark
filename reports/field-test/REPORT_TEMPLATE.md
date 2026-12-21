@@ -97,7 +97,7 @@ it came from.
 - **Expected:** what the tester, the agent or the guide expected instead.
 - **Impact:** what they did next; did they recover alone?
 - **Evidence:** screenshot or log excerpt (nothing personal, no keys).
-- **Issue:** link to the `ConekoAI/peko-desktop` or `ConekoAI/peko-runtime`
+- **Issue:** link to the `peko-labs/peko-desktop` or `peko-labs/peko`
   issue (required for P0/P1).
 
 ## Gate 5 verdict

@@ -4,7 +4,7 @@
   "strategy_contract_version": 1,
   "runtime_pilot_source": "88028ffbc982ba81108e642782283262f791b06e",
   "runtime_pilot_merge": "fdc4aeceb7592a3d91e7e0da4292f45248252d4c",
-  "workflow_context_pr": "https://github.com/ConekoAI/peko-runtime/pull/429",
+  "workflow_context_pr": "https://github.com/peko-labs/peko/pull/429",
   "model": "mimo-v2.6-flash",
   "serial_live_runs": true,
   "real_samples": [
@@ -1335,7 +1335,7 @@
     "One seed and a 300-second watch cannot establish superiority, novelty or multi-day persistence."
   ],
   "trunk_address_fix": {
-    "pr": "https://github.com/ConekoAI/peko-runtime/pull/430",
+    "pr": "https://github.com/peko-labs/peko/pull/430",
     "head": "1478067bf6f584fe55e9389fce5e2de8d505d051",
     "status": "MERGED",
     "library_tests_passed": 2758,
@@ -1347,7 +1347,7 @@
     "subsequent_to_frozen_live_runs": true,
     "native_probe_passed": true,
     "merge_commit": "0e193376c0f4ab440b126f354efc102696eb0af9",
-    "ci_run": "https://github.com/ConekoAI/peko-runtime/actions/runs/37612809579",
+    "ci_run": "https://github.com/peko-labs/peko/actions/runs/37612809579",
     "ci_conclusion": "success"
   },
   "manual_role_audit": {

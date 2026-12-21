@@ -9,12 +9,12 @@ Fourth round of the MiMo evaluation:
   #478–#479.
 - Round 4 runs on peko-runtime master `37777bd6`, which adds the two fixes
   round 3 asked for:
-  - [#480](https://github.com/ConekoAI/peko-runtime/pull/480): a ready plan step
+  - [#480](https://github.com/peko-labs/peko/pull/480): a ready plan step
     wakes the attention heartbeat only if its plan changed since the job's last
     turn. The genesis brief and keepalive tick now say the default cadences are
     deliberate and that the memory job gets a clock time only once the owner
     gives a timezone.
-  - [#481](https://github.com/ConekoAI/peko-runtime/pull/481): a reviewer
+  - [#481](https://github.com/peko-labs/peko/pull/481): a reviewer
     answer that leaves any line without a finding is asked once more, and
     `<n>:` echoes are read by order.
 

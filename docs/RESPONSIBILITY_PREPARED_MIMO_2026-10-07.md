@@ -20,7 +20,7 @@ formation from the execution experiment. Peko still completed minimal native
 genesis; OpenClaw used its native baseline plus a prepared persona. Do not use
 these differing setup procedures to claim equal formation cost.
 
-- Peko runtime: merged [PR #425](https://github.com/ConekoAI/peko-runtime/pull/425),
+- Peko runtime: merged [PR #425](https://github.com/peko-labs/peko/pull/425),
   `8279f3fcbb794c5e536f21714f5fd0e5d455e4cb`.
 - Peko pilot source: benchmark `4739556`; OpenClaw pilot source: `f849b08`.
   Three runner files differ because OpenClaw fixture repairs occurred after

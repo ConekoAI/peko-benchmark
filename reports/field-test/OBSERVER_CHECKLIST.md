@@ -8,7 +8,7 @@ short section at the end.
 ## Before the session (15 min)
 
 - [ ] **The desktop release is published, not a draft.**
-  `gh release view v0.1.0-rc.6 -R ConekoAI/peko-desktop` shows the
+  `gh release view v0.1.0-rc.6 -R peko-labs/peko-desktop` shows the
   installers, and the page opens in a browser that isn't signed in to
   GitHub.
 - [ ] **The machine is clean.** Peko Desktop isn't installed and has never
@@ -20,7 +20,7 @@ short section at the end.
 - [ ] **The model card is ready** (see the kit's README). The key works:
   try it on another machine first.
 - [ ] **The release page is open** in the tester's browser:
-  `https://github.com/ConekoAI/peko-desktop/releases/tag/v0.1.0-rc.6`.
+  `https://github.com/peko-labs/peko-desktop/releases/tag/v0.1.0-rc.6`.
   Nothing else is open.
 - [ ] **The tester agrees** to being observed and to their conversation
   being summarised in the report. Ask before recording the screen. Ask them
@@ -130,7 +130,7 @@ Rotate the key afterwards if the machine isn't yours.
 
 No one watches this run live. Before it:
 
-- [ ] `gh release view v0.1.0-rc.6 -R ConekoAI/peko-runtime` lists five
+- [ ] `gh release view v0.1.0-rc.6 -R peko-labs/peko` lists five
   archives, and the release run's `smoke` jobs are green.
 - [ ] The container or throwaway home is clean: `command -v peko` prints
   nothing, `~/.peko` doesn't exist, and there is no checkout of any Peko
@@ -187,14 +187,14 @@ Classify findings with the table above. The finding is what Peko made hard,
 however smoothly the agent recovered. Known from earlier runs: `model test`
 waits 30 s; a reminder about a minute late is normal; a raw key on the
 reminder line (`📨 [did:key:…]`) or a second message about the job is a
-regression of ConekoAI/peko-runtime#510 (P2).
+regression of peko-labs/peko#510 (P2).
 
 ## File the report
 
 1. Copy `REPORT_TEMPLATE.md` to `YYYY-MM-DD-<tester-initials>.md` in this
    folder and fill it in the same day.
-2. Open an issue for every P0 and P1, in `ConekoAI/peko-desktop` for the
-   app or `ConekoAI/peko-runtime` for the runtime and command line, and
+2. Open an issue for every P0 and P1, in `peko-labs/peko-desktop` for the
+   app or `peko-labs/peko` for the runtime and command line, and
    link each one from the report.
 3. Commit the report to peko-benchmark, and update gate 5 in
    `peko-runtime/docs/MVP_GATE.md` with its link and the P0 count.

@@ -4,7 +4,7 @@
 with a real LLM.** This is a single fix-verification run, not an independent
 performance estimate or a harness comparison.
 
-Runtime fix: [PR #420](https://github.com/ConekoAI/peko-runtime/pull/420), source
+Runtime fix: [PR #420](https://github.com/peko-labs/peko/pull/420), source
 commit `3de64844ec2a9196045c0a4addbce08433e20bf7`. Rebuilt debug CLI and daemon
 from that change; MiMo-V2.6-Flash with the same profile, scenario and seed 1
 as the [initial pilot](LIVE_PILOT_MIMO_2026-10-05.md). Fresh principal and vault;

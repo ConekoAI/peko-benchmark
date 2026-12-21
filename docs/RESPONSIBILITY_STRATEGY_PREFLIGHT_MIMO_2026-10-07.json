@@ -7,7 +7,7 @@
   "run_source_revision": "5049603cdf719d333ce8dd5e3e7d22efcce2f207",
   "runtime_build_source": "e2a908684ddbc0fac02b0e380854973e23ba6730",
   "runtime_merge": "fb72cf8d4642b80b8b4c68568be5a8ebfef53645",
-  "runtime_pr": "https://github.com/ConekoAI/peko-runtime/pull/431",
+  "runtime_pr": "https://github.com/peko-labs/peko/pull/431",
   "runtime_ci": {
     "run_id": 37647796448,
     "conclusion": "success",
@@ -1172,7 +1172,7 @@
   },
   "termination_runtime_fault": {
     "source": "peko-rs/providers/src/adapters/anthropic.rs",
-    "pr": "https://github.com/ConekoAI/peko-runtime/pull/432",
+    "pr": "https://github.com/peko-labs/peko/pull/432",
     "head_source": "dd759e6a10e07cd19ca8696750e18f59e8201bf9",
     "merge_commit": "25ce2b0d37a4846217f48c54652e6cc639457321",
     "ci": {

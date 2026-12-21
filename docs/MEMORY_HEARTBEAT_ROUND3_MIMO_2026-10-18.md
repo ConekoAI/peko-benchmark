@@ -6,9 +6,9 @@ Third round of the MiMo evaluation:
 - [Round 2](MEMORY_HEARTBEAT_FIXES_MIMO_2026-10-17.md) ran on `b4500339`, with
   #475–#477.
 - Round 3 runs on peko-runtime master `41a1e610`, which adds two more fixes:
-  - [#478](https://github.com/ConekoAI/peko-runtime/pull/478): channel read marks
+  - [#478](https://github.com/peko-labs/peko/pull/478): channel read marks
     and waiting lists are keyed per principal.
-  - [#479](https://github.com/ConekoAI/peko-runtime/pull/479): the reviewer gets
+  - [#479](https://github.com/peko-labs/peko/pull/479): the reviewer gets
     excerpts without runtime context, channel posts quoted owner-first, `group:`
     sources, and a `2048 + 64 × claims` output budget with one 4× retry.
 

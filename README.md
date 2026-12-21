@@ -2,7 +2,7 @@
 
 A curated, graded task suite for measuring **agent-harness capability** —
 starting with coding (bug fixing, feature work, test writing, frontend) —
-and for benchmarking the [peko](https://github.com/ConekoAI/peko-runtime)
+and for benchmarking the [peko](https://github.com/peko-labs/peko)
 runtime against other harnesses (e.g. codex) before MVP.
 
 This repo measures capability and carries the historical field-test reports.

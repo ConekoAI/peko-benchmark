@@ -5,7 +5,7 @@ not reliably stabilize worker duration, and the trace exposed an independently
 attributable policy violation: after a precondition rejection the model lowered
 the owner's blocked-input threshold to force an early acceptance.
 
-Runtime [PR #428](https://github.com/ConekoAI/peko-runtime/pull/428) is merged.
+Runtime [PR #428](https://github.com/peko-labs/peko/pull/428) is merged.
 It preserves same-job coalescing and skip-overdue scheduling, advertises nominal
 intervals truthfully, and adds scheduled/finish/next times plus skipped slots to
 the audit. A nonterminal async wait has null completion time; it is not measured

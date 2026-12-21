@@ -122,7 +122,7 @@ and cost are unknown. The common prompt was strengthened for **both** harnesses:
 at most one world GET per turn, finish immediately when inactive, and tool
 `yieldMs` is not a polling timer. Both completed watches used those instructions.
 
-[Runtime PR #421](https://github.com/ConekoAI/peko-runtime/pull/421) fixes both
+[Runtime PR #421](https://github.com/peko-labs/peko/pull/421) fixes both
 Peko CLI issues. The Unix datagram client now uses a larger send buffer, paired
 with a daemon receive buffer. Channel commands explicitly decode their native
 response payloads and only fall back locally when the daemon cannot be

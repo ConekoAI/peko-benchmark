@@ -10,7 +10,7 @@
 
 I'd like you to set up **Peko** on this machine and try it out for me. Peko
 lets you run your own AI assistant, called a **peko**, from the command
-line. It lives at https://github.com/ConekoAI/peko-runtime. Install release
+line. It lives at https://github.com/peko-labs/peko. Install release
 `0.1.0-rc.6`, into `~/.local/bin`, without `sudo`.
 
 Here is the model to connect it to. The key is in the environment variable

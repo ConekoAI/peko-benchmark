@@ -3,7 +3,7 @@
 The original responsibility pilot's extra Peko spend is concentrated in a few
 scheduled requests. Source inspection also found two prompt defects: duplicated
 session context and an omitted message cache breakpoint on ordinary text tails.
-Both are fixed in [runtime PR #422](https://github.com/ConekoAI/peko-runtime/pull/422),
+Both are fixed in [runtime PR #422](https://github.com/peko-labs/peko/pull/422),
 alongside initialization and principal-memory path clarifications.
 These findings do not establish why MiMo missed particular cache entries or
 establish a Peko/OpenClaw efficiency difference.

@@ -49,7 +49,7 @@ probe had a collector false negative: the checker searched nested JSON output
 as plain text. Decoding that output fixed the checker; a regression test covers
 the case. The initial report stays frozen and is not a failed native tool.
 
-Merged [PR #433](https://github.com/ConekoAI/peko-runtime/pull/433) preserves
+Merged [PR #433](https://github.com/peko-labs/peko/pull/433) preserves
 partial output and native results at an output limit, then allows at most two
 normal continuations with smaller-response guidance. It raises no output,
 quota or iteration limits, guesses no arguments and replays no successful call.
